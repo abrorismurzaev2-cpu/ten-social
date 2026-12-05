@@ -695,6 +695,156 @@ body{font-family:var(--font);background:var(--bg)}
     max-width:none!important;
   }
 }
+
+/* ========== MAX-style shell (donor screens) ========== */
+:root{
+  --max-purple:#8b5cf6;
+  --max-row:#1a1a1f;
+  --max-elev:#222228;
+  --max-chip:#2a2a32;
+}
+.mob{
+  position:fixed!important;left:0;right:0;bottom:0;z-index:50;
+  display:flex!important;justify-content:space-around;align-items:center;
+  height:64px;padding:6px 8px calc(6px + env(safe-area-inset-bottom));
+  background:rgba(12,12,16,.92)!important;
+  backdrop-filter:blur(20px) saturate(140%);
+  border-top:1px solid rgba(255,255,255,.06)!important;
+  gap:0!important;
+}
+.mob button{
+  flex:1;display:flex!important;flex-direction:column;align-items:center;justify-content:center;
+  gap:3px;background:transparent!important;border:0;color:var(--muted);
+  font-size:10px;font-weight:600;padding:6px 4px!important;border-radius:16px;
+  min-width:0;height:auto!important;
+}
+.mob button svg{width:24px;height:24px;fill:currentColor}
+.mob button.on{color:var(--text)!important;background:rgba(255,255,255,.08)!important}
+.mob button.on svg{filter:none}
+.layout{padding-bottom:72px!important}
+@media(min-width:900px){
+  .mob{display:none!important}
+  .layout{padding-bottom:0!important}
+}
+
+/* Profile MAX */
+.max-prof{min-height:100%}
+.max-prof-hero{
+  position:relative;padding:48px 16px 20px;text-align:center;
+  background:linear-gradient(180deg,#2a3540 0%,#1a222c 50%,var(--bg) 100%);
+  overflow:hidden;
+}
+.max-prof-hero::before{
+  content:'';position:absolute;inset:0;
+  background-image:radial-gradient(circle at 20% 30%,rgba(255,255,255,.04) 0 1px,transparent 1px);
+  background-size:48px 48px;opacity:.5;pointer-events:none;
+}
+.max-prof-hero .top-tools{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
+.max-prof-hero .top-tools button{
+  width:40px;height:40px;border-radius:50%;border:0;
+  background:rgba(0,0,0,.25);color:#fff;display:grid;place-items:center;
+  backdrop-filter:blur(8px);
+}
+.max-prof-av{width:96px;height:96px;border-radius:50%;margin:0 auto 12px;position:relative;z-index:1;
+  box-shadow:0 8px 32px rgba(0,0,0,.4);border:3px solid rgba(255,255,255,.15);overflow:hidden}
+.max-prof-av img,.max-prof-av .av{width:100%!important;height:100%!important;border-radius:50%}
+.max-prof-name{font-size:22px;font-weight:800;display:inline-flex;align-items:center;gap:6px;z-index:1;position:relative}
+.max-prof-online{font-size:12px;color:rgba(255,255,255,.55);margin-top:4px;display:flex;align-items:center;justify-content:center;gap:4px}
+.max-prof-actions{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:18px 0 12px;position:relative;z-index:1}
+.max-prof-actions button{
+  background:rgba(255,255,255,.1);border:0;border-radius:16px;padding:14px 8px;
+  color:#fff;font-size:12px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px;
+  backdrop-filter:blur(8px);
+}
+.max-prof-actions button svg{width:22px;height:22px;fill:currentColor}
+.max-pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;position:relative;z-index:1}
+.max-pills span{
+  background:rgba(0,0,0,.35);border-radius:999px;padding:6px 12px;font-size:12px;color:rgba(255,255,255,.8);
+  display:inline-flex;align-items:center;gap:6px;
+}
+.max-section{padding:16px;border-bottom:1px solid var(--line)}
+.max-section-title{font-size:15px;font-weight:700;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.max-section-title .chip{background:var(--max-chip);color:var(--muted);font-size:12px;padding:2px 8px;border-radius:999px;font-weight:600}
+.max-field{padding:12px 0;border-bottom:1px solid rgba(255,255,255,.04)}
+.max-field:last-child{border:0}
+.max-field .val{font-size:15px;font-weight:500;color:var(--text)}
+.max-field .lab{font-size:12px;color:var(--muted);margin-top:2px}
+.max-tabs{display:flex;gap:4px;padding:8px 12px;overflow-x:auto}
+.max-tabs button{
+  flex-shrink:0;border:0;background:transparent;color:var(--muted);
+  padding:10px 16px;border-radius:999px;font-size:13px;font-weight:600;
+}
+.max-tabs button.on{background:var(--max-chip);color:var(--text)}
+
+/* Chat list MAX */
+.max-chats-hd{
+  padding:12px 16px 8px;display:flex;align-items:center;gap:12px;
+  position:sticky;top:0;background:var(--bg);z-index:5;
+}
+.max-chats-hd .logo{font-size:20px;font-weight:800;letter-spacing:-.5px;flex:1}
+.max-chats-hd .icon-btn{
+  width:40px;height:40px;border-radius:50%;border:0;background:var(--elev);
+  color:var(--text);display:grid;place-items:center;
+}
+.max-tabs-bar{display:flex;gap:6px;padding:0 12px 10px;overflow-x:auto}
+.max-tabs-bar button{
+  flex-shrink:0;border:0;background:var(--elev);color:var(--muted);
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;
+}
+.max-tabs-bar button.on{background:var(--text);color:var(--bg)}
+.max-chat-row{
+  display:flex;align-items:center;gap:12px;padding:10px 16px;
+  cursor:pointer;transition:background .15s;
+}
+.max-chat-row:active{background:rgba(255,255,255,.04)}
+.max-chat-row .av-wrap{position:relative;flex-shrink:0}
+.max-chat-row .meta{flex:1;min-width:0}
+.max-chat-row .meta .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.max-chat-row .meta b{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.max-chat-row .meta .time{font-size:12px;color:var(--muted);flex-shrink:0}
+.max-chat-row .meta .prev{font-size:13px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.max-badge{
+  min-width:20px;height:20px;padding:0 6px;border-radius:10px;
+  background:var(--max-purple);color:#fff;font-size:11px;font-weight:700;
+  display:inline-grid;place-items:center;margin-left:6px;
+}
+.max-fab{
+  position:fixed;right:18px;bottom:84px;z-index:40;
+  width:56px;height:56px;border-radius:50%;border:0;
+  background:var(--text);color:var(--bg);display:grid;place-items:center;
+  box-shadow:0 8px 24px rgba(0,0,0,.4);
+}
+.max-fab svg{width:26px;height:26px;fill:currentColor}
+
+/* Settings MAX */
+.max-set-hd{padding:24px 16px 16px;text-align:center}
+.max-set-hd .av-lg{width:72px;height:72px;border-radius:50%;margin:0 auto 10px;overflow:hidden}
+.max-set-hd h2{font-size:20px;font-weight:800}
+.max-set-hd .sub{font-size:13px;color:var(--muted);margin-top:4px}
+.max-set-block{margin:8px 12px 16px;background:var(--card);border-radius:18px;overflow:hidden;border:1px solid var(--line)}
+.max-set-block .block-lab{padding:12px 16px 4px;font-size:13px;font-weight:600;color:var(--muted)}
+.max-set-row{
+  display:flex;align-items:center;gap:14px;padding:14px 16px;
+  cursor:pointer;border-bottom:1px solid rgba(255,255,255,.04);
+}
+.max-set-row:last-child{border:0}
+.max-set-row:active{background:rgba(255,255,255,.03)}
+.max-set-ico{
+  width:36px;height:36px;border-radius:10px;display:grid;place-items:center;flex-shrink:0;
+}
+.max-set-ico svg{width:20px;height:20px;fill:#fff}
+.max-set-row .txt{flex:1;min-width:0}
+.max-set-row .txt b{display:block;font-size:15px;font-weight:600}
+.max-set-row .txt span{font-size:12px;color:var(--muted)}
+.max-set-row .chev{color:var(--faint);font-size:18px}
+
+/* hide old side on mobile when max mode */
+@media(max-width:899px){
+  .side,.rail{display:none!important}
+  .main{max-width:100%!important;margin:0!important;border:0!important}
+  .top{display:none!important}
+}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1520,31 +1670,44 @@ function viewNotifs(){
   ${notifs.length?notifs.map(n=>`<div class="row" style="border-bottom:1px solid var(--line)"><div class="meta"><b>${n.text}</b><span>${n.time||''}</span></div></div>`).join(''):`<div class="empty"><b>Пока тихо</b>Лайки, ответы и подписки появятся здесь</div>`}`;
 }
 
+
 function viewMessages(){
-  if(state.activeChat!=null) return viewChat();
   const q=(state.msgQuery||'').toLowerCase();
   let list=chats.slice();
-  if(q) list=list.filter(c=>((c.user||'')+(userOf(c.user).name||'')).toLowerCase().includes(q));
-  return `<div class="top"><div class="top-row"><h1>Чаты</h1>
-    <button class="icon" onclick="toggleTheme()"><svg viewBox="0 0 24 24">${state.theme==='dark'?I.sun:I.moon}</svg></button></div>
-    <div class="tg-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1014 15.5l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
-      <input id="msgq" placeholder="Поиск" value="${esc(state.msgQuery||'')}" oninput="state.msgQuery=this.value;render()" style="flex:1;background:transparent;border:0;color:var(--text);font-size:14px;outline:none">
-    </div></div>
+  if(q) list=list.filter(ch=>((ch.user||'')+(userOf(ch.user).name||'')).toLowerCase().includes(q));
+  return `<div class="max-chats-hd">
+    <div class="logo">TEN</div>
+    <button class="icon-btn" onclick="document.getElementById('msgq')?.focus()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1014 15.5l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg></button>
+    <button class="icon-btn" onclick="toast('Защита')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4z"/></svg></button>
+  </div>
+  <div class="max-tabs-bar">
+    <button class="on">Все чаты</button>
+    <button onclick="toast('Скоро')">Каналы</button>
+    <button onclick="toast('Скоро')">Группы</button>
+  </div>
+  <div style="padding:0 12px 8px">
+    <input id="msgq" placeholder="Поиск" value="${esc(state.msgQuery||'')}" oninput="state.msgQuery=this.value;render()"
+      style="width:100%;background:var(--elev);border:0;border-radius:12px;padding:10px 14px;color:var(--text);font-size:14px;outline:none">
+  </div>
   ${list.length?list.map((ch,i)=>{
     const u=userOf(ch.user); const last=(ch.messages&&ch.messages[ch.messages.length-1])||{};
     const preview=last.type==='audio'?'🎤 Голосовое':last.type==='image'?'🖼 Фото':last.type==='file'?'📎 Файл':(last.text||'Нет сообщений');
-    return `<div class="chat-list-item" style="animation-delay:${Math.min(i*0.03,.3)}s" onclick="state.activeChat='${ch.id}';render()">
-      ${av(u)}
-      <div class="meta"><b>${esc(u.name||ch.user)}</b><span>${esc(String(preview).slice(0,60))}</span></div>
-      <div class="time">${last.time?ago(typeof last.time==='number'?Math.floor((Date.now()-last.time)/60000):0):''}</div>
+    const unread = ch.unread||0;
+    return `<div class="max-chat-row" onclick="state.activeChat='${ch.id}';render()">
+      <div class="av-wrap">${av(u)}</div>
+      <div class="meta">
+        <div class="row1"><b>${esc(u.name||ch.user)}</b><span class="time">${last.ts?new Date(last.ts).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):''}</span></div>
+        <div class="prev" style="display:flex;align-items:center">${esc(String(preview).slice(0,60))}${unread?`<span class="max-badge">${unread}</span>`:''}</div>
+      </div>
     </div>`;
-  }).join(''):`<div class="empty"><b>Нет чатов</b>Откройте профиль человека и нажмите «Сообщение»</div>`}`;
+  }).join(''):`<div class="empty" style="padding:48px 16px"><b>Нет чатов</b>Напишите из профиля пользователя</div>`}
+  <button class="max-fab" onclick="toast('Новый чат: откройте профиль')"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg></button>`;
 }
 
 function viewMessagesSplit(){
-  // Desktop: list | chat. Mobile: existing viewMessages / viewChat
+  // Desktop: list | chat. Mobile: list or open chat
   const isDesk = window.matchMedia('(min-width:900px)').matches;
-  if(!isDesk) return viewMessages();
+  if(!isDesk) return state.activeChat!=null ? viewChat() : viewMessages();
   const q=(state.msgQuery||'').toLowerCase();
   let list=chats.slice();
   if(q) list=list.filter(ch=>((ch.user||'')+(userOf(ch.user).name||'')).toLowerCase().includes(q));
@@ -1687,36 +1850,60 @@ function viewBookmarks(){
   ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="empty"><b>Пусто</b>Сохраняйте посты кнопкой закладки</div>`}`;
 }
 
+
 function viewProfile(handle){
   const isMe=!handle||handle===USERS.me.handle||handle==='me';
   const u=isMe?USERS.me:userOf(handle);
   const key=isMe?'me':(u.handle||handle);
   const list=posts.filter(p=>p.author===key||(isMe&&p.author==='me')||(!isMe&&p.author===u.handle));
   const fol=isMe?state.following.size:(u.following||0);
-  return `<div class="top"><div class="top-row">
-    <button class="icon" onclick="go('home')"><svg viewBox="0 0 24 24">${I.back}</svg></button>
-    <div style="flex:1"><b>${esc(u.name)}</b><div style="color:var(--muted);font-size:12px">${list.length} постов</div></div>
-  </div></div>
-  <div class="cover ${u.banner||u.bannerVideo?'has-media':''}" style="${u.banner&&!u.bannerVideo?`background-image:url(${u.banner});background-size:cover;background-position:center`:''}">
-    ${u.bannerVideo?`<video src="${u.bannerVideo}" autoplay muted loop playsinline></video>`:''}
-    ${isMe?`<button class="cover-edit" onclick="pickBanner()">Сменить фон</button>`:''}
-  </div>
-  <div class="prof-av-center">
-    ${av(u,'lg')}
-    <div class="prof-actions">
-      ${isMe?`<button class="btn-sm glass" onclick="go('settings')">Настройки</button>
-        <button class="btn-sm glass" onclick="openEdit()">Изменить</button>`:
-        `<button class="btn-sm solid-cta" style="background:var(--text);color:var(--bg)" onclick="startChat('${u.handle}')">Сообщение</button>
-         <button class="btn-sm glass" onclick="follow('${u.handle}',this)">${state.following.has(u.handle)?'Вы читаете':'Читать'}</button>`}
+  const verified = u.verified || u.premium;
+  const avHtml = u.avatar && (u.avatar.startsWith('data:')||u.avatar.startsWith('http'))
+    ? `<img src="${u.avatar}" alt="">`
+    : `<div class="av lg" style="width:100%;height:100%;font-size:36px;display:grid;place-items:center;background:#333">${(u.name||'?')[0]}</div>`;
+  return `<div class="max-prof">
+  <div class="max-prof-hero" style="${u.banner?`background-image:url(${u.banner});background-size:cover;background-position:center`:''}">
+    <div class="top-tools">
+      <button onclick="go('home')" aria-label="меню"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
+      <button onclick="toast('Ещё')" aria-label="ещё"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
+    </div>
+    <div class="max-prof-av">${avHtml}</div>
+    <div class="max-prof-name">${esc(u.name||'User')} ${verified?`<svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M12 2l2.1 1.6 2.5-.2 1 2.3 2.3 1-.2 2.5L22 12l-1.6 2.1.2 2.5-2.3 1-1 2.3-2.5-.2L12 22l-2.1-1.6-2.5.2-1-2.3-2.3-1 .2-2.5L2 12l1.6-2.1-.2-2.5 2.3-1 1-2.3 2.5.2L12 2zm-1.3 12.3l5.7-5.7-1.4-1.4-4.3 4.3-2-2-1.4 1.4 3.4 3.4z"/></svg>`:''}</div>
+    <div class="max-prof-online"><svg width="12" height="12" viewBox="0 0 24 24" fill="#22c55e"><circle cx="12" cy="12" r="8"/></svg> в сети</div>
+    ${isMe?`<div class="max-prof-actions">
+      <button onclick="document.getElementById('avFile')?.click()||pickAvatar()"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/><path d="M19 8v3h3v2h-3v3h-2v-3h-3v-2h3V8h2z"/></svg>Выбрать фото</button>
+      <button onclick="openEdit()"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.9l-3.75-3.75L3 17.25zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.75 3.75L20.7 7z"/></svg>Изменить</button>
+      <button onclick="go('settings')"><svg viewBox="0 0 24 24"><path d="M19.1 12.9a7.5 7.5 0 000-1.8l2-1.6-2-3.4-2.4.8a7.4 7.4 0 00-1.5-1L15 3h-4l-.4 2.9a7.4 7.4 0 00-1.5 1l-2.4-.8-2 3.4 2 1.6a7.5 7.5 0 000 1.8l-2 1.6 2 3.4 2.4-.8a7.4 7.4 0 001.5 1L11 21h4l.4-2.9a7.4 7.4 0 001.5-1l2.4.8 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7z"/></svg>Настройки</button>
+    </div>`:`<div class="max-prof-actions" style="grid-template-columns:1fr 1fr">
+      <button onclick="startChat('${u.handle}')"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>Написать</button>
+      <button onclick="follow('${u.handle}',this)">${state.following.has(u.handle)?'Вы читаете':'Подписаться'}</button>
+    </div>`}
+    <div class="max-pills">
+      <span>♪ TEN Radio</span>
+      <span>◆ Premium</span>
     </div>
   </div>
-  <div class="prof-info center">
-    <h2>${esc(u.name)} ${u.premium?`<span class="badge-prem">Premium</span> `:''}${u.verified?`<svg width="18" height="18" viewBox="0 0 24 24" fill="var(--text)"><path d="M12 2l2.4 1.8 2.9-.2 1.2 2.7 2.7 1.2-.2 2.9L21 12l-1.8 2.4.2 2.9-2.7 1.2-1.2 2.7-2.9-.2L12 22l-2.4-1.8-2.9.2-1.2-2.7-2.7-1.2.2-2.9L3 12l1.8-2.4-.2-2.9 2.7-1.2 1.2-2.7 2.9.2L12 2z"/></svg>`:''}</h2>
-    <div class="h">@${esc(u.handle)} ${u.role==='blogger'?'· Блогер':u.role==='company'?'· Компания':''}</div>
-    ${u.bio?`<div class="bio">${esc(u.bio)}</div>`:''}
-    <div class="stats"><div><b>${fol}</b> <span>подписок</span></div><div><b>${fmt(u.followers||0)}</b> <span>подписчиков</span></div></div>
+  <div class="max-section">
+    <div class="max-section-title">Канал <span class="chip">${fmt(u.followers||list.length*3||0)} подписчиков</span></div>
+    ${list[0]?`<div class="max-chat-row" style="padding:8px 0" onclick="go('home')">
+      <div class="av-wrap">${av(u)}</div>
+      <div class="meta"><div class="row1"><b>${esc(u.name)}</b><span class="time">недавно</span></div>
+      <div class="prev">${esc((list[0].text||'').slice(0,80))}</div></div>
+    </div>`:`<div style="color:var(--muted);font-size:13px">Пока нет публикаций</div>`}
   </div>
-  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="empty"><b>Нет постов</b></div>`}`;
+  <div class="max-section">
+    ${u.phone?`<div class="max-field"><div class="val">${esc(u.phone)}</div><div class="lab">Телефон</div></div>`:''}
+    ${u.bio?`<div class="max-field"><div class="val">"${esc(u.bio)}"</div><div class="lab">О себе</div></div>`:''}
+    <div class="max-field"><div class="val">@${esc(u.handle)}</div><div class="lab">Имя пользователя</div></div>
+    <div class="max-field"><div class="val">${fol} подписок · ${fmt(u.followers||0)} подписчиков</div><div class="lab">Статистика</div></div>
+  </div>
+  <div class="max-tabs">
+    <button class="on">Публикации</button>
+    <button onclick="toast('Скоро')">Архив</button>
+    <button onclick="toast('Скоро')">Подарки</button>
+  </div>
+  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="empty"><b>Нет постов</b></div>`}
+</div>`;
 }
 
 function viewAnalytics(){
@@ -1744,19 +1931,55 @@ function viewAnalytics(){
   </div>`;
 }
 
+
 function viewSettings(){
   const u=USERS.me;
-  return `<div class="top"><div class="top-row"><button class="icon" onclick="go('profile')"><svg viewBox="0 0 24 24">${I.back}</svg></button><h1>Настройки</h1></div></div>
-  <div class="row" onclick="toggleTheme()"><div class="meta"><b>Тема</b><span>${state.theme==='dark'?'Тёмная':'Светлая'}</span></div></div>
-  <div class="row" onclick="cycleRole()"><div class="meta"><b>Роль в TEN</b><span>${u.role==='blogger'?'Блогер':u.role==='company'?'Компания':'Пользователь'} · нажмите чтобы сменить</span></div></div>
-  ${(u.role==='blogger'||u.role==='company')?`<div class="row" onclick="go('analytics')"><div class="meta"><b>Аналитика</b><span>Охваты, лайки, топ посты</span></div></div>`:''}
-  <div class="row" onclick="openEdit()"><div class="meta"><b>Редактировать профиль</b><span>Имя, био, фото, фон</span></div></div>
-  <div class="row" onclick="go('sub')"><div class="meta"><b>Подписка TEN Premium</b><span>${USERS.me.premium?'Активна':'Галочка, аура, длинные посты'}</span></div></div>
-  <div style="padding:12px 16px 4px;font-weight:700;font-size:13px">Аура профиля</div>
-  <div style="display:flex;gap:10px;padding:8px 16px 16px;flex-wrap:wrap">
-    ${['#e11d2e','#ffffff','#ff6b9d','#ffd700','#22d3ee','#a78bfa','#34d399'].map(col=>`<button title="${col}" onclick="USERS.me.aura='${col}';saveAll();render();toast('Аура обновлена')" style="width:32px;height:32px;border-radius:50%;background:${col};border:2px solid ${USERS.me.aura===col?'var(--text)':'var(--line)'};transition:transform .2s var(--spring)"></button>`).join('')}
+  const avHtml = u.avatar && (u.avatar.startsWith('data:')||u.avatar.startsWith('http'))
+    ? `<img src="${u.avatar}" style="width:100%;height:100%;object-fit:cover" alt="">`
+    : `<div style="width:100%;height:100%;display:grid;place-items:center;background:#333;font-size:28px">${(u.name||'?')[0]}</div>`;
+  const rows=[
+    ['#3b82f6','M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z','Аккаунт','Номер, имя пользователя, «О себе»','openEdit()'],
+    ['#f59e0b','M20 2H4a2 2 0 00-2 2v12a2 2 0 002 2h14l4 4V4a2 2 0 00-2-2z','Настройки чатов','Обои, ночной режим, анимации',"toast('Тема: переключатель внизу')"],
+    ['#22c55e','M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4z','Конфиденциальность','Время захода, устройства, ключи',"toast('Приватно')"],
+    ['#ef4444','M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 00-3 0v.7C7.6 5.4 6 8 6 11v5l-2 2v1h16v-1l-2-2z','Уведомления','Звуки, звонки, счётчик сообщений',"toast('Уведомления')"],
+    ['#6366f1','M19 3H5a2 2 0 00-2 2v14l4-4h12a2 2 0 002-2V5a2 2 0 00-2-2z','Данные и память','Настройки загрузки медиафайлов',"toast('Кэш')"],
+    ['#0ea5e9','M10 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V8a2 2 0 00-2-2h-8l-2-2z','Папки с чатами','Сортировка чатов по папкам',"toast('Папки')"],
+    ['#06b6d4','M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z','Устройства','Управление активными сеансами',"toast('Сессии')"],
+    ['#a855f7','M12 2a10 10 0 100 20 10 10 0 000-20zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z','Подписка Premium','Галочка, длинные посты, аналитика',"go('sub')"],
+  ];
+  return `<div class="max-set-hd">
+    <div class="av-lg">${avHtml}</div>
+    <h2>${esc(u.name)}</h2>
+    <div class="sub">${u.phone?esc(u.phone)+' · ':''}@${esc(u.handle)}</div>
   </div>
-  <div class="row" onclick="logout()"><div class="meta"><b>Выйти</b><span>@${esc(u.handle)}</span></div></div>`;
+  <div class="max-set-block">
+    <div class="block-lab">Аккаунты</div>
+    <div class="max-set-row" onclick="go('profile')">
+      <div class="max-set-ico" style="background:#64748b"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 4-6 8-6s8 2 8 6"/></svg></div>
+      <div class="txt"><b>${esc(u.name)}</b><span>Текущий аккаунт</span></div>
+      <span class="chev">›</span>
+    </div>
+  </div>
+  <div class="max-set-block">
+    ${rows.map(([col,path,title,sub,act])=>`
+      <div class="max-set-row" onclick="${act}">
+        <div class="max-set-ico" style="background:${col}"><svg viewBox="0 0 24 24"><path d="${path}"/></svg></div>
+        <div class="txt"><b>${title}</b><span>${sub}</span></div>
+        <span class="chev">›</span>
+      </div>`).join('')}
+  </div>
+  <div class="max-set-block">
+    <div class="max-set-row" onclick="toggleTheme()">
+      <div class="max-set-ico" style="background:#334155"><svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 109 9c0-.5 0-1-.1-1.5A5.5 5.5 0 0112 3z"/></svg></div>
+      <div class="txt"><b>Тема</b><span>${state.theme==='dark'?'Тёмная':'Светлая'}</span></div>
+      <span class="chev">›</span>
+    </div>
+    <div class="max-set-row" onclick="if(confirm('Выйти?')){state.session=null;localStorage.removeItem('ten_session');location.reload()}">
+      <div class="max-set-ico" style="background:#ef4444"><svg viewBox="0 0 24 24"><path d="M10 17l1.4-1.4L8.8 13H21v-2H8.8l2.6-2.6L10 7l-5 5 5 5zM3 5h8V3H3a2 2 0 00-2 2v14a2 2 0 002 2h8v-2H3V5z"/></svg></div>
+      <div class="txt"><b>Выйти</b><span>Завершить сеанс</span></div>
+      <span class="chev">›</span>
+    </div>
+  </div>`;
 }
 
 function viewOps(){
@@ -1877,12 +2100,22 @@ function renderSide(){
     <button class="cta" onclick="openComposer()">Опубликовать</button>
     <div class="me-chip" onclick="go('profile')">${av(USERS.me)}<div><div class="n">${esc(USERS.me.name)}</div><div class="h">@${esc(USERS.me.handle)}</div></div></div>`;
 }
+
+
 function renderMob(){
-  const items=[['home',I.home],['explore',I.search],['notifs',I.bell],['messages',I.mail],['profile',I.user]];
-  const m=$('#mob');
-  m.innerHTML=items.map(([v,ic])=>`<button class="${state.view===v?'on':''}" onclick="go('${v}')"><svg viewBox="0 0 24 24">${ic}</svg></button>`).join('');
-  m.classList.toggle('hide', state.activeChat!=null || window.innerWidth>720);
+  const m=$('#mob'); if(!m) return;
+  if(!state.session){ m.innerHTML=''; m.classList.add('hide'); return; }
+  m.classList.remove('hide');
+  const items=[
+    ['home', I.home, 'Новости'],
+    ['messages', I.mail, 'Чаты'],
+    ['settings', I.set, 'Настройки'],
+    ['profile', I.user, 'Профиль'],
+  ];
+  m.innerHTML=items.map(([v,ic,lab])=>`<button class="${state.view===v?'on':''}" onclick="if('${v}'==='profile'){state.profileHandle=null;go('profile')}else go('${v}')">
+      <svg viewBox="0 0 24 24">${ic}</svg><span>${lab}</span></button>`).join('');
 }
+
 function renderRail(){
   const tr=trends(); const sug=suggest();
   $('#rail').innerHTML=`<div class="search glass"><svg viewBox="0 0 24 24">${I.search}</svg><input placeholder="Поиск" value="${esc(state.searchQ||'')}" onkeydown="if(event.key==='Enter'){state.searchQ=this.value;state.view='explore';render()}"></div>
