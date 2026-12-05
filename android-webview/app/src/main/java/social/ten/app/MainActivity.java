@@ -34,7 +34,7 @@ public class MainActivity extends Activity {
 
         webView.setWebViewClient(new WebViewClient());
         // Production URL — GitHub Pages app
-        webView.loadUrl("https://abrorismurzaev2-cpu.github.io/ten-social/app/");
+        webView.loadUrl("https://ten-social-puce.vercel.app/app/");
     }
 
     @Override

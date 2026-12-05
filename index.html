@@ -1,445 +1,203 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TEN — Голос, который слышат</title>
-  <meta name="description" content="TEN — пространство для идей, диалогов и сообществ. Быстро. Чисто. По-настоящему." />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --bg: #000;
-      --fg: #fff;
-      --muted: #888;
-      --line: rgba(255,255,255,0.12);
-      --soft: rgba(255,255,255,0.06);
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    html { scroll-behavior: smooth; }
-    body {
-      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: var(--bg);
-      color: var(--fg);
-      line-height: 1.55;
-      -webkit-font-smoothing: antialiased;
-      overflow-x: hidden;
-    }
-    a { color: inherit; text-decoration: none; }
-    .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
-
-    nav {
-      position: fixed; inset: 0 0 auto 0; z-index: 50;
-      height: 72px;
-      display: flex; align-items: center;
-      background: rgba(0,0,0,0.75);
-      backdrop-filter: blur(20px);
-      border-bottom: 1px solid transparent;
-      transition: border-color 0.3s, background 0.3s;
-    }
-    nav.scrolled { border-color: var(--line); }
-    .nav-inner {
-      width: 100%; max-width: 1080px; margin: 0 auto; padding: 0 24px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .brand {
-      font-weight: 800; font-size: 22px; letter-spacing: -0.6px;
-      display: flex; align-items: center; gap: 10px;
-    }
-    .brand-mark {
-      width: 34px; height: 34px; border-radius: 50%;
-      border: 1.5px solid var(--fg);
-      display: grid; place-items: center;
-      font-size: 13px; font-weight: 800;
-      transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
-    }
-    .brand:hover .brand-mark { transform: rotate(-12deg) scale(1.08); }
-    .nav-cta {
-      font-size: 14px; font-weight: 600;
-      padding: 10px 22px; border-radius: 999px;
-      background: var(--fg); color: var(--bg);
-      transition: transform 0.2s, opacity 0.2s;
-    }
-    .nav-cta:hover { transform: scale(1.03); opacity: 0.92; }
-
-    .hero {
-      min-height: 100vh;
-      display: flex; flex-direction: column; justify-content: center;
-      padding: 120px 0 80px;
-      position: relative;
-    }
-    .hero-glow {
-      position: absolute; top: -20%; left: 50%; transform: translateX(-50%);
-      width: 120%; max-width: 900px; height: 60vh;
-      background: radial-gradient(ellipse at center, rgba(255,255,255,0.07) 0%, transparent 70%);
-      pointer-events: none;
-      animation: glow-breathe 8s ease-in-out infinite;
-    }
-    @keyframes glow-breathe {
-      0%, 100% { opacity: 0.6; transform: translateX(-50%) scale(1); }
-      50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
-    }
-    .hero-label {
-      display: inline-block;
-      font-size: 12px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 28px;
-      opacity: 0;
-      animation: rise 0.8s ease 0.15s forwards;
-    }
-    h1 {
-      font-size: clamp(42px, 8vw, 80px);
-      font-weight: 800;
-      letter-spacing: -2.5px;
-      line-height: 1.02;
-      max-width: 14ch;
-      margin-bottom: 28px;
-      opacity: 0;
-      animation: rise 0.9s ease 0.25s forwards;
-    }
-    .hero-lead {
-      font-size: clamp(17px, 2.2vw, 21px);
-      color: var(--muted);
-      max-width: 34ch;
-      margin-bottom: 44px;
-      opacity: 0;
-      animation: rise 0.9s ease 0.4s forwards;
-    }
-    .hero-actions {
-      display: flex; flex-wrap: wrap; gap: 14px;
-      opacity: 0;
-      animation: rise 0.9s ease 0.55s forwards;
-    }
-    .btn {
-      display: inline-flex; align-items: center; justify-content: center;
-      padding: 16px 28px; border-radius: 999px;
-      font-size: 15px; font-weight: 600;
-      transition: transform 0.2s, background 0.2s, color 0.2s, border-color 0.2s;
-    }
-    .btn:active { transform: scale(0.97); }
-    .btn-solid { background: var(--fg); color: var(--bg); }
-    .btn-solid:hover { background: #e8e8e8; }
-    .btn-line {
-      border: 1px solid var(--line);
-      background: transparent; color: var(--fg);
-    }
-    .btn-line:hover { border-color: rgba(255,255,255,0.35); background: var(--soft); }
-
-    @keyframes rise {
-      from { opacity: 0; transform: translateY(22px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .marquee-wrap {
-      border-top: 1px solid var(--line);
-      border-bottom: 1px solid var(--line);
-      overflow: hidden;
-      padding: 18px 0;
-      mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
-    }
-    .marquee {
-      display: flex; gap: 48px; width: max-content;
-      animation: scroll 28s linear infinite;
-      font-size: 14px; font-weight: 500; color: var(--muted);
-      letter-spacing: 0.3px;
-    }
-    .marquee span::after {
-      content: '·';
-      margin-left: 48px;
-      opacity: 0.4;
-    }
-    @keyframes scroll {
-      from { transform: translateX(0); }
-      to { transform: translateX(-50%); }
-    }
-
-    section { padding: 110px 0; }
-    .sec-title {
-      font-size: clamp(28px, 4.5vw, 44px);
-      font-weight: 800; letter-spacing: -1.2px;
-      line-height: 1.1;
-      margin-bottom: 16px;
-    }
-    .sec-lead {
-      color: var(--muted); font-size: 17px;
-      max-width: 420px; margin-bottom: 56px;
-    }
-
-    .values {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 1px;
-      background: var(--line);
-      border: 1px solid var(--line);
-      border-radius: 20px;
-      overflow: hidden;
-    }
-    .value {
-      background: var(--bg);
-      padding: 40px 32px;
-      transition: background 0.3s;
-    }
-    .value:hover { background: #0a0a0a; }
-    .value-num {
-      font-size: 13px; font-weight: 600; color: var(--muted);
-      letter-spacing: 1px; margin-bottom: 20px;
-    }
-    .value h3 {
-      font-size: 20px; font-weight: 700;
-      letter-spacing: -0.3px; margin-bottom: 12px;
-    }
-    .value p { font-size: 15px; color: var(--muted); line-height: 1.65; }
-
-    .story {
-      display: grid; grid-template-columns: 1fr 1fr;
-      gap: 64px; align-items: center;
-    }
-    .story-visual {
-      aspect-ratio: 1;
-      border-radius: 24px;
-      border: 1px solid var(--line);
-      background:
-        radial-gradient(circle at 30% 30%, rgba(255,255,255,0.08), transparent 50%),
-        radial-gradient(circle at 70% 70%, rgba(255,255,255,0.04), transparent 45%),
-        #080808;
-      position: relative;
-      overflow: hidden;
-      animation: float-card 7s ease-in-out infinite;
-    }
-    @keyframes float-card {
-      0%, 100% { transform: translateY(0); }
-      50% { transform: translateY(-10px); }
-    }
-    .story-visual::before {
-      content: '';
-      position: absolute; inset: 20%;
-      border: 1px solid rgba(255,255,255,0.1);
-      border-radius: 50%;
-      animation: ring 10s linear infinite;
-    }
-    .story-visual::after {
-      content: '';
-      position: absolute; inset: 32%;
-      border: 1px solid rgba(255,255,255,0.06);
-      border-radius: 50%;
-      animation: ring 14s linear infinite reverse;
-    }
-    @keyframes ring { to { transform: rotate(360deg); } }
-    .story-text .sec-title { margin-bottom: 20px; }
-    .story-text p {
-      color: var(--muted); font-size: 16px; line-height: 1.7;
-      margin-bottom: 16px;
-    }
-
-    .moments {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 20px;
-    }
-    .moment {
-      border: 1px solid var(--line);
-      border-radius: 18px;
-      padding: 36px 32px;
-      transition: border-color 0.3s, transform 0.3s;
-    }
-    .moment:hover {
-      border-color: rgba(255,255,255,0.28);
-      transform: translateY(-3px);
-    }
-    .moment h3 {
-      font-size: 18px; font-weight: 700;
-      margin-bottom: 10px; letter-spacing: -0.2px;
-    }
-    .moment p { font-size: 14px; color: var(--muted); line-height: 1.6; }
-
-    .final {
-      text-align: center;
-      padding: 120px 0 100px;
-      border-top: 1px solid var(--line);
-      position: relative;
-    }
-    .final::before {
-      content: '';
-      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
-      width: 60%; height: 200px;
-      background: radial-gradient(ellipse at top, rgba(255,255,255,0.06), transparent 70%);
-      pointer-events: none;
-    }
-    .final h2 {
-      font-size: clamp(32px, 5vw, 52px);
-      font-weight: 800; letter-spacing: -1.5px;
-      margin-bottom: 18px;
-    }
-    .final p {
-      color: var(--muted); font-size: 17px;
-      max-width: 380px; margin: 0 auto 36px;
-    }
-
-    footer {
-      border-top: 1px solid var(--line);
-      padding: 32px 0;
-    }
-    .foot {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 16px;
-      font-size: 13px; color: var(--muted);
-    }
-    .foot a:hover { color: var(--fg); }
-
-    .reveal {
-      opacity: 0; transform: translateY(28px);
-      transition: opacity 0.7s ease, transform 0.7s ease;
-    }
-    .reveal.on {
-      opacity: 1; transform: translateY(0);
-    }
-
-    @media (max-width: 800px) {
-      .values { grid-template-columns: 1fr; }
-      .story { grid-template-columns: 1fr; gap: 40px; }
-      .story-visual { max-width: 280px; margin: 0 auto; }
-      .moments { grid-template-columns: 1fr; }
-      h1 { max-width: none; }
-    }
-  </style>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>TEN — пространство коротких мыслей</title>
+<meta name="description" content="TEN — микроблогинг нового поколения. Быстро. Прозрачно. Красиво." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@600;700;800&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#07070a; --fg:#f4f4f5; --muted:#9a9aad;
+    --a:#ff2d55; --b:#7c5cff; --c:#00e5a8;
+    --glass:rgba(255,255,255,.06); --line:rgba(255,255,255,.1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    font-family:'DM Sans',system-ui,sans-serif;
+    background:var(--bg); color:var(--fg);
+    overflow-x:hidden; -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit;text-decoration:none}
+  .orb{position:fixed;border-radius:50%;filter:blur(80px);pointer-events:none;z-index:0;opacity:.55;animation:float 14s ease-in-out infinite}
+  .orb.o1{width:420px;height:420px;background:var(--a);top:-120px;left:-80px;animation-delay:0s}
+  .orb.o2{width:380px;height:380px;background:var(--b);top:40%;right:-100px;animation-delay:-4s}
+  .orb.o3{width:300px;height:300px;background:var(--c);bottom:-80px;left:30%;animation-delay:-7s}
+  @keyframes float{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(30px,-40px) scale(1.08)}}
+  nav{
+    position:fixed;inset:0 0 auto;z-index:40;height:74px;
+    display:flex;align-items:center;
+    background:rgba(7,7,10,.55);backdrop-filter:blur(22px) saturate(160%);
+    border-bottom:1px solid transparent;transition:.3s;
+  }
+  nav.on{border-color:var(--line)}
+  .nav-in{width:min(1100px,100%);margin:0 auto;padding:0 24px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-family:Syne,sans-serif;font-weight:800;font-size:24px;letter-spacing:-1px;display:flex;align-items:center;gap:10px}
+  .logo i{width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;font-style:normal;font-size:14px;animation:spinLogo 8s linear infinite}
+  @keyframes spinLogo{0%,90%,100%{transform:rotate(0)}95%{transform:rotate(12deg)}}
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;
+    padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;
+    transition:transform .25s cubic-bezier(.34,1.56,.64,1),box-shadow .25s,background .2s;
+  }
+  .btn:hover{transform:translateY(-2px) scale(1.03)}
+  .btn-w{background:#fff;color:#000;box-shadow:0 8px 30px rgba(255,255,255,.15)}
+  .btn-g{background:var(--glass);border:1px solid var(--line);backdrop-filter:blur(12px)}
+  .btn-g:hover{background:rgba(255,255,255,.12)}
+  main{position:relative;z-index:1}
+  .hero{min-height:100vh;display:grid;place-items:center;padding:120px 24px 80px;text-align:center}
+  .badge{
+    display:inline-flex;gap:8px;align-items:center;
+    padding:8px 14px;border-radius:999px;font-size:12px;font-weight:600;
+    background:var(--glass);border:1px solid var(--line);margin-bottom:28px;
+    animation:fadeUp .7s both;
+  }
+  .badge em{width:8px;height:8px;border-radius:50%;background:var(--c);animation:pulse 1.6s infinite;font-style:normal}
+  @keyframes pulse{50%{opacity:.35;transform:scale(.85)}}
+  h1{
+    font-family:Syne,sans-serif;font-weight:800;letter-spacing:-2.5px;
+    font-size:clamp(42px,8vw,84px);line-height:1.02;max-width:900px;margin:0 auto 20px;
+    animation:fadeUp .75s .08s both;
+  }
+  h1 span{
+    background:linear-gradient(120deg,#fff 20%,var(--a) 50%,var(--b) 80%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+    background-size:200% auto;animation:shine 5s linear infinite;
+  }
+  @keyframes shine{to{background-position:200% center}}
+  .lead{color:var(--muted);font-size:clamp(16px,2.2vw,20px);max-width:560px;margin:0 auto 36px;line-height:1.55;animation:fadeUp .75s .16s both}
+  .cta-row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;animation:fadeUp .75s .24s both}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+  .phone{
+    margin:64px auto 0;width:min(320px,90vw);aspect-ratio:9/17;
+    border-radius:36px;padding:12px;
+    background:linear-gradient(160deg,rgba(255,255,255,.14),rgba(255,255,255,.03));
+    border:1px solid var(--line);box-shadow:0 40px 100px rgba(0,0,0,.55);
+    animation:fadeUp .9s .3s both,phoneFloat 6s ease-in-out infinite 1s;
+  }
+  @keyframes phoneFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+  .phone-in{height:100%;border-radius:28px;background:#0c0c10;overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .ph-top{padding:18px 16px 10px;display:flex;justify-content:space-between;align-items:center;font-weight:800;font-family:Syne,sans-serif}
+  .ph-feed{flex:1;padding:8px 12px;display:flex;flex-direction:column;gap:10px}
+  .ph-card{
+    background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:16px;padding:12px;
+    animation:cardIn .6s both;
+  }
+  .ph-card:nth-child(1){animation-delay:.5s}
+  .ph-card:nth-child(2){animation-delay:.7s}
+  .ph-card:nth-child(3){animation-delay:.9s}
+  @keyframes cardIn{from{opacity:0;transform:translateX(-16px)}to{opacity:1;transform:none}}
+  .ph-card .r{display:flex;gap:8px;align-items:center;margin-bottom:8px;font-size:12px}
+  .ph-card .av{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;font-size:14px}
+  .ph-card p{font-size:13px;color:#ccc;line-height:1.35}
+  .sec{padding:100px 24px;width:min(1100px,100%);margin:0 auto}
+  .sec h2{font-family:Syne,sans-serif;font-size:clamp(28px,4vw,44px);letter-spacing:-1.5px;margin-bottom:14px}
+  .sec .sub{color:var(--muted);max-width:480px;margin-bottom:40px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:16px}
+  .card{
+    background:var(--glass);border:1px solid var(--line);border-radius:24px;padding:28px;
+    backdrop-filter:blur(16px);
+    transition:transform .35s cubic-bezier(.34,1.56,.64,1),border-color .25s,box-shadow .35s;
+    animation:fadeUp .7s both;
+  }
+  .card:hover{transform:translateY(-8px) scale(1.02);border-color:rgba(255,255,255,.22);box-shadow:0 20px 50px rgba(0,0,0,.35)}
+  .card:nth-child(1){animation-delay:.05s}
+  .card:nth-child(2){animation-delay:.12s}
+  .card:nth-child(3){animation-delay:.19s}
+  .card:nth-child(4){animation-delay:.26s}
+  .card .ic{width:48px;height:48px;border-radius:16px;display:grid;place-items:center;font-size:22px;margin-bottom:16px;background:rgba(255,255,255,.07)}
+  .card h3{font-family:Syne,sans-serif;font-size:20px;margin-bottom:8px}
+  .card p{color:var(--muted);font-size:14px;line-height:1.5}
+  .marquee{overflow:hidden;padding:28px 0;border-block:1px solid var(--line);margin:20px 0}
+  .marquee-track{display:flex;gap:40px;width:max-content;animation:marq 28s linear infinite;font-family:Syne,sans-serif;font-weight:700;font-size:18px;opacity:.7}
+  @keyframes marq{to{transform:translateX(-50%)}}
+  .dl{
+    margin:40px 0;padding:40px;border-radius:32px;
+    background:linear-gradient(135deg,rgba(255,45,85,.15),rgba(124,92,255,.15));
+    border:1px solid var(--line);text-align:center;
+  }
+  .dl h2{margin-bottom:10px}
+  .dl p{color:var(--muted);margin-bottom:22px}
+  .dl .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+  footer{padding:48px 24px 64px;text-align:center;color:var(--muted);font-size:13px;border-top:1px solid var(--line)}
+  .reveal{opacity:0;transform:translateY(28px);transition:opacity .7s,transform .7s}
+  .reveal.show{opacity:1;transform:none}
+</style>
 </head>
 <body>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div>
   <nav id="nav">
-    <div class="nav-inner">
-      <a href="./" class="brand">
-        <span class="brand-mark">T</span>
-        TEN
-      </a>
-      <a href="./app/" class="nav-cta">Открыть TEN</a>
+    <div class="nav-in">
+      <a class="logo" href="#"><i>T</i>TEN</a>
+      <div style="display:flex;gap:10px">
+        <a class="btn btn-g" href="/app/">Войти</a>
+        <a class="btn btn-w" href="/app/">Открыть TEN</a>
+      </div>
     </div>
   </nav>
-
-  <header class="hero">
-    <div class="hero-glow"></div>
-    <div class="wrap">
-      <div class="hero-label">Социальная сеть</div>
-      <h1>Голос, который слышат</h1>
-      <p class="hero-lead">
-        Пространство для идей, коротких мыслей и живых диалогов.
-        Без шума. С уважением к вашему вниманию.
-      </p>
-      <div class="hero-actions">
-        <a href="./app/" class="btn btn-solid">Начать бесплатно</a>
-        <a href="#why" class="btn btn-line">Узнать больше</a>
-      </div>
-    </div>
-  </header>
-
-  <div class="marquee-wrap" aria-hidden="true">
-    <div class="marquee">
-      <span>Идеи</span><span>Диалоги</span><span>Сообщества</span><span>Скорость</span>
-      <span>Свобода</span><span>Ясность</span><span>Присутствие</span><span>Фокус</span>
-      <span>Идеи</span><span>Диалоги</span><span>Сообщества</span><span>Скорость</span>
-      <span>Свобода</span><span>Ясность</span><span>Присутствие</span><span>Фокус</span>
-    </div>
-  </div>
-
-  <section id="why">
-    <div class="wrap">
-      <h2 class="sec-title reveal">Почему TEN</h2>
-      <p class="sec-lead reveal">Три принципа, вокруг которых всё построено.</p>
-      <div class="values reveal">
-        <div class="value">
-          <div class="value-num">01</div>
-          <h3>Коротко и по делу</h3>
-          <p>Формат, который уважает время. Мысли — в несколько строк. Смысл — сразу.</p>
+  <main>
+    <section class="hero">
+      <div>
+        <div class="badge"><em></em> Live · облачная лента</div>
+        <h1>Говори коротко.<br><span>Будь услышан.</span></h1>
+        <p class="lead">TEN — микроблогинг с прозрачными правилами, живыми диалогами и скоростью, от которой не устаёшь.</p>
+        <div class="cta-row">
+          <a class="btn btn-w" href="/app/">Начать бесплатно</a>
+          <a class="btn btn-g" href="#features">Как это работает</a>
+          <a class="btn btn-g" href="#download">Скачать APK</a>
         </div>
-        <div class="value">
-          <div class="value-num">02</div>
-          <h3>Живой диалог</h3>
-          <p>Ответы, обсуждения и реакции в реальном времени. Вы всегда в центре разговора.</p>
-        </div>
-        <div class="value">
-          <div class="value-num">03</div>
-          <h3>Ваш ритм</h3>
-          <p>Лента подстраивается под вас. Больше того, что важно. Меньше отвлечений.</p>
+        <div class="phone">
+          <div class="phone-in">
+            <div class="ph-top"><span>TEN</span><span style="font-size:12px;opacity:.5">● online</span></div>
+            <div class="ph-feed">
+              <div class="ph-card"><div class="r"><div class="av">✨</div><b>@ten</b></div><p>Добро пожаловать. Короткие мысли. Честные правила.</p></div>
+              <div class="ph-card"><div class="r"><div class="av">🔥</div><b>@you</b></div><p>Первый пост в облаке — и лента уже живая.</p></div>
+              <div class="ph-card"><div class="r"><div class="av">💬</div><b>чат</b></div><p>Голосовые, файлы и кружки — рядом с лентой.</p></div>
+            </div>
+          </div>
         </div>
       </div>
-    </div>
-  </section>
+    </section>
 
-  <section style="border-top: 1px solid var(--line);">
-    <div class="wrap story">
-      <div class="story-visual reveal" aria-hidden="true"></div>
-      <div class="story-text reveal">
-        <h2 class="sec-title">Место для настоящего</h2>
-        <p>
-          TEN создан для людей, которым важно высказываться ясно
-          и быть услышанными без лишнего шума.
-        </p>
-        <p>
-          Журналисты, создатели, команды, локальные сообщества —
-          все, кто ценит скорость и честность общения.
-        </p>
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>посты</span><span>×</span><span>лайки</span><span>×</span><span>сообщения</span><span>×</span><span>кружки</span><span>×</span><span>голос</span><span>×</span><span>premium</span><span>×</span>
+        <span>посты</span><span>×</span><span>лайки</span><span>×</span><span>сообщения</span><span>×</span><span>кружки</span><span>×</span><span>голос</span><span>×</span><span>premium</span><span>×</span>
       </div>
     </div>
-  </section>
 
-  <section style="border-top: 1px solid var(--line);">
-    <div class="wrap">
-      <h2 class="sec-title reveal">Что вы получаете</h2>
-      <p class="sec-lead reveal">Всё необходимое для присутствия в сети — и ничего лишнего.</p>
-      <div class="moments">
-        <div class="moment reveal">
-          <h3>Лента под контролем</h3>
-          <p>Смотрите то, на что подписаны, или открывайте новое — выбор всегда за вами.</p>
-        </div>
-        <div class="moment reveal">
-          <h3>Мгновенные реакции</h3>
-          <p>Лайки, ответы, репосты и закладки. Сохраняйте важное и возвращайтесь к нему.</p>
-        </div>
-        <div class="moment reveal">
-          <h3>Личные сообщения</h3>
-          <p>Общайтесь один на один, когда разговор требует приватности.</p>
-        </div>
-        <div class="moment reveal">
-          <h3>Голосовые комнаты</h3>
-          <p>Собирайтесь в прямом эфире. Обсуждайте идеи голосом — без сценария.</p>
+    <section class="sec" id="features">
+      <h2 class="reveal">Всё нужное — без шума</h2>
+      <p class="sub reveal">Облако Supabase, стеклянный интерфейс и ритм, который не перегружает.</p>
+      <div class="grid">
+        <div class="card reveal"><div class="ic">⚡</div><h3>Лента в реальном времени</h3><p>Посты и лайки сохраняются в облаке и видны всем пользователям.</p></div>
+        <div class="card reveal"><div class="ic">🔒</div><h3>Приватный телефон</h3><p>Регистрация по номеру. Номер не показывается в профиле.</p></div>
+        <div class="card reveal"><div class="ic">💬</div><h3>Чаты с медиа</h3><p>Текст, фото, файлы и голосовые сообщения в одном диалоге.</p></div>
+        <div class="card reveal"><div class="ic">✦</div><h3>Premium и галочки</h3><p>Аура, расширенные посты и верификация для авторов.</p></div>
+      </div>
+    </section>
+
+    <section class="sec" id="download">
+      <div class="dl reveal">
+        <h2>Приложение TEN</h2>
+        <p>PWA в браузере или Android APK (WebView). Обновления с облаком.</p>
+        <div class="row">
+          <a class="btn btn-w" href="/app/">Открыть веб-приложение</a>
+          <a class="btn btn-g" id="apk-link" href="https://github.com/abrorismurzaev2-cpu/ten-social/releases">Скачать APK</a>
         </div>
       </div>
-    </div>
-  </section>
-
-  <section class="final">
-    <div class="wrap reveal">
-      <h2>Готовы говорить?</h2>
-      <p>Присоединяйтесь к TEN. Это бесплатно и занимает меньше минуты.</p>
-      <a href="./app/" class="btn btn-solid">Открыть TEN</a>
-    </div>
-  </section>
-
+    </section>
+  </main>
   <footer>
-    <div class="wrap foot">
-      <span class="brand" style="font-size:15px"><span class="brand-mark" style="width:22px;height:22px;font-size:10px">T</span> TEN</span>
-      <div style="display:flex;gap:24px">
-        <a href="./app/">Приложение</a>
-        <a href="https://github.com/abrorismurzaev2-cpu/ten-social">GitHub</a>
-      </div>
-      <span>© 2026 TEN</span>
-    </div>
+    <p>TEN · 2026 · <a href="/app/">app</a> · <a href="https://github.com/abrorismurzaev2-cpu/ten-social">github</a></p>
   </footer>
-
   <script>
-    const nav = document.getElementById('nav');
-    window.addEventListener('scroll', () => {
-      nav.classList.toggle('scrolled', window.scrollY > 20);
-    }, { passive: true });
-
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((e) => {
-        if (e.isIntersecting) {
-          e.target.classList.add('on');
-          io.unobserve(e.target);
-        }
-      });
-    }, { threshold: 0.15 });
-    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+    const nav=document.getElementById('nav');
+    addEventListener('scroll',()=>nav.classList.toggle('on',scrollY>20),{passive:true});
+    const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)e.target.classList.add('show')}),{threshold:.15});
+    document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
   </script>
 </body>
 </html>

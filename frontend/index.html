@@ -417,6 +417,36 @@ img{max-width:100%;display:block}
 .composer-card:hover{border-color:rgba(255,255,255,.2);transform:translateY(-1px)}
 .composer-card span{color:var(--muted);font-size:15px}
 
+
+/* chat media 2026 */
+.chat-view{display:flex;flex-direction:column;height:100%;min-height:0}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px 16px 8px;display:flex;flex-direction:column;gap:10px}
+.bubble{max-width:78%;padding:12px 14px;border-radius:18px;font-size:15px;line-height:1.4;animation:bubbleIn .35s var(--spring) both;word-break:break-word}
+.bubble.me{align-self:flex-end;background:var(--text);color:var(--bg);border-bottom-right-radius:6px}
+.bubble.them{align-self:flex-start;background:var(--elev);border:1px solid var(--line);border-bottom-left-radius:6px}
+.bubble .media-img{max-width:220px;border-radius:14px;display:block;margin-top:6px}
+.bubble audio{width:min(240px,70vw);margin-top:6px}
+.bubble .file-chip{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border-radius:12px;background:rgba(127,127,127,.15);font-size:13px;margin-top:6px}
+.chat-in{display:flex;align-items:center;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:rgba(12,12,12,.85);backdrop-filter:blur(16px)}
+.chat-in input{flex:1;background:var(--elev);border:1px solid var(--line);border-radius:999px;padding:12px 16px;font-size:15px}
+.chat-tools{display:flex;gap:4px}
+.chat-tools button{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;color:var(--muted)}
+.chat-tools button:hover{background:var(--elev);color:var(--text)}
+.chat-tools button.rec{color:var(--acc);animation:pulseRec 1s infinite}
+@keyframes pulseRec{50%{transform:scale(1.15)}}
+@keyframes bubbleIn{from{opacity:0;transform:translateY(10px) scale(.94)}to{opacity:1;transform:none}}
+.story-row{display:flex;gap:12px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
+.story-row::-webkit-scrollbar{display:none}
+.story-item{flex-shrink:0;width:72px;text-align:center;cursor:pointer}
+.story-ring{width:64px;height:64px;border-radius:50%;padding:3px;background:conic-gradient(from 180deg,var(--acc),#fff,var(--acc));animation:spinSlow 6s linear infinite}
+.story-ring.seen{background:var(--line);animation:none}
+.story-ring inner,.story-ring > div{width:100%;height:100%;border-radius:50%;background:var(--bg);display:grid;place-items:center;font-size:26px;border:2px solid var(--bg)}
+.story-item span{display:block;font-size:11px;color:var(--muted);margin-top:4px;max-width:72px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@keyframes spinSlow{to{transform:rotate(360deg)}}
+.post{transition:transform .25s var(--spring),background .2s}
+.post:hover{background:rgba(255,255,255,.02)}
+.nav-btn.on::before{content:'';position:absolute;left:8px;width:4px;height:4px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -453,6 +483,8 @@ sun:'<path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-4v2m0 14v2M4.2 4.2l1.4 1.4m12.8
 moon:'<path d="M20 13.5A7.5 7.5 0 0110.5 4a7.5 7.5 0 109.5 9.5z"/>',
 check:'<path d="M9.5 16.2L5.3 12l-1.4 1.4 5.6 5.6L20.2 8.3 18.8 6.9 9.5 16.2z"/>',
 plus:'<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>',
+mic:'<path d="M12 14a3 3 0 003-3V6a3 3 0 10-6 0v5a3 3 0 003 3zm5-3a5 5 0 01-10 0H5a7 7 0 0014 0h-2zm-5 8a1 1 0 01-1-1v-2h2v2a1 1 0 01-1 1z"/>',
+attach:'<path d="M16.5 6.5l-7.8 7.8a2.5 2.5 0 103.5 3.5l8.2-8.2a4 4 0 10-5.7-5.7l-8.5 8.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>',
 google:'<path d="M21.6 12.23c0-.68-.06-1.36-.18-2H12v3.79h5.4a4.6 4.6 0 01-2 3.02v2.5h3.22c1.89-1.74 2.98-4.3 2.98-7.31z" fill="#4285F4"/><path d="M12 22c2.7 0 4.97-.89 6.63-2.42l-3.22-2.5c-.9.6-2.04.96-3.41.96-2.62 0-4.84-1.77-5.63-4.15H3.04v2.58A10 10 0 0012 22z" fill="#34A853"/><path d="M6.37 13.89A6 6 0 016 12c0-.66.11-1.3.3-1.89V7.53H3.04A10 10 0 002 12c0 1.61.39 3.14 1.04 4.47l3.33-2.58z" fill="#FBBC05"/><path d="M12 5.96c1.47 0 2.79.5 3.83 1.5l2.86-2.86A9.95 9.95 0 0012 2 10 10 0 003.04 7.53l3.33 2.58C7.16 7.73 9.38 5.96 12 5.96z" fill="#EA4335"/>',
 rt:'<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>',
 like:'<path d="M12 21s-7-4.6-9.5-8.5C.5 9.5 2.5 5 6.5 5c2 0 3.5 1.2 4.5 2.5C12 6.2 13.5 5 15.5 5c4 0 6 4.5 4 7.5C19 16.4 12 21 12 21z"/>',
@@ -953,8 +985,8 @@ function postCard(p){
       ${p.image?`<img class="post-img" src="${p.image}" alt="" onclick="event.stopPropagation()">`:''}
       <div class="acts" onclick="event.stopPropagation()">
         <button class="act" onclick="openThread('${p.id}')"><svg viewBox="0 0 24 24">${I.reply}</svg>${fmt(cc)}</button>
-        <button class="act ${rted?'reposted':''}" onclick="togRt('${p.id}',event)"><svg viewBox="0 0 24 24">${I.rt}</svg>${fmt((p.reposts||0)+(rted?1:0))}</button>
-        <button class="act ${liked?'liked':''}" onclick="togLike('${p.id}',event)"><svg viewBox="0 0 24 24">${I.like}</svg>${fmt((p.likes||0)+(liked?1:0))}</button>
+        <button class="act ${rted?'reposted':''}" onclick="event.preventDefault();event.stopPropagation();togRt('${p.id}',event)"><svg viewBox="0 0 24 24">${I.rt}</svg>${fmt(p.reposts||0)}</button>
+        <button class="act ${liked?'liked':''}" onclick="event.preventDefault();event.stopPropagation();togLike('${p.id}',event)"><svg viewBox="0 0 24 24">${I.like}</svg>${fmt(p.likes||0)}</button>
         <button class="act ${saved?'saved':''}" onclick="togSave('${p.id}',event)"><svg viewBox="0 0 24 24">${I.bm}</svg></button>
         <button class="act" onclick="shareP('${p.id}')"><svg viewBox="0 0 24 24">${I.share}</svg></button>
       </div>
@@ -1186,6 +1218,17 @@ function viewHome(){
       <button class="tab ${state.tab==='forYou'?'on':''}" onclick="state.tab='forYou';render()">Для вас</button>
       <button class="tab ${state.tab==='following'?'on':''}" onclick="state.tab='following';render()">Подписки</button>
     </div></div>
+  <div class="story-row">
+    <div class="story-item" onclick="openComposer()">
+      <div class="story-ring"><div style="font-size:28px">＋</div></div>
+      <span>Ваш круг</span>
+    </div>
+    ${[USERS.me,...Object.values(USERS).filter(u=>u&&u.handle&&u.handle!==USERS.me.handle)].slice(0,12).map((u,i)=>`
+      <div class="story-item" onclick="openProfile('${u.handle==='me'?USERS.me.handle:u.handle}')">
+        <div class="story-ring ${i>3?'seen':''}"><div>${u.avatarPhoto?`<img class="av-photo" src="${u.avatarPhoto}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:(u.emoji||'👤')}</div></div>
+        <span>${esc((u.name||u.handle||'').split(' ')[0])}</span>
+      </div>`).join('')}
+  </div>
   <div class="composer-card" onclick="openComposer()">
     ${av(USERS.me)}
     <span>Что нового?</span>
@@ -1238,32 +1281,98 @@ function viewMessages(){
       ${av(u)}<div class="meta"><b>${esc(u.name)}</b><span>${last?(last.from==='me'?'Вы: ':'')+esc(last.text):''}</span></div></div>`;
   }).join(''):`<div class="empty"><b>Нет переписок</b>Напишите кому-нибудь из рекомендаций</div>`}`;
 }
+function renderBubble(m){
+  let body='';
+  if(m.type==='image'&&m.url) body=`<img class="media-img" src="${m.url}" alt="">${m.text?`<div>${esc(m.text)}</div>`:''}`;
+  else if(m.type==='audio'&&m.url) body=`<audio controls src="${m.url}"></audio>${m.text?`<div>${esc(m.text)}</div>`:''}`;
+  else if(m.type==='file'&&m.url) body=`<a class="file-chip" href="${m.url}" target="_blank" rel="noopener">📎 ${esc(m.name||'Файл')}</a>${m.text?`<div>${esc(m.text)}</div>`:''}`;
+  else body=esc(m.text||'');
+  return `<div class="bubble ${m.from==='me'?'me':'them'}">${body}</div>`;
+}
 function viewChat(){
-  const c=chats.find(x=>x.id===state.activeChat); if(!c) return viewMessages();
-  const u=userOf(c.user);
-  return `<div class="chat"><div class="chat-hd">
+  const ch=chats.find(x=>x.id===state.activeChat); if(!ch) return viewMessages();
+  const u=userOf(ch.user);
+  setTimeout(()=>{const el=$('#cmsgs');if(el)el.scrollTop=el.scrollHeight},50);
+  return `<div class="chat chat-view"><div class="chat-hd">
     <button class="icon" onclick="state.activeChat=null;render()"><svg viewBox="0 0 24 24">${I.back}</svg></button>
     ${av(u)}<div><b>${esc(u.name)}</b><div style="color:var(--muted);font-size:12px">@${esc(u.handle)}</div></div></div>
-    <div class="chat-msgs" id="cmsgs">${c.messages.map(m=>`<div class="bubble ${m.from==='me'?'me':'them'}">${esc(m.text)}</div>`).join('')}</div>
-    <div class="chat-in"><input id="cinput" placeholder="Сообщение" onkeydown="if(event.key==='Enter')sendMsg()">
-      <button onclick="sendMsg()"><svg viewBox="0 0 24 24">${I.send}</svg></button></div></div>`;
+    <div class="chat-msgs" id="cmsgs">${(ch.messages||[]).map(renderBubble).join('')||'<div class="empty" style="padding:40px"><b>Начните диалог</b>Текст, фото, файл или голосовое</div>'}</div>
+    <div class="chat-in">
+      <div class="chat-tools">
+        <button type="button" title="Файл" onclick="chatAttachFile()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.attach||I.plus}</svg></button>
+        <button type="button" title="Голосовое" id="recBtn" onclick="chatToggleRec()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.mic||I.plus}</svg></button>
+      </div>
+      <input id="cinput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+      <button class="icon" onclick="sendMsg()"><svg viewBox="0 0 24 24">${I.send}</svg></button>
+    </div></div>`;
+}
+function pushChatMsg(ch, msg){
+  ch.messages=ch.messages||[]; ch.messages.push(msg); saveAll(); render();
+  setTimeout(()=>{const el=$('#cmsgs');if(el)el.scrollTop=el.scrollHeight},40);
 }
 function sendMsg(){
   const inp=$('#cinput'); if(!inp)return; const t=inp.value.trim(); if(!t)return;
   const ch=chats.find(x=>x.id===state.activeChat); if(!ch)return;
+  inp.value='';
   if(sbOn&&sbUser){
-    sbSendMessage(ch.id,t).then(()=>{
-      ch.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
-    }).catch(e=>toast(e.message||'Не отправлено'));
+    sbSendMessage(ch.id,t).then(()=>pushChatMsg(ch,{from:'me',text:t,time:Date.now(),type:'text'}))
+      .catch(e=>toast(e.message||'Не отправлено'));
     return;
   }
-  if(apiOn&&apiToken){
-    apiSendMessage(ch.id,t).then(()=>{
-      ch.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
-    }).catch(e=>toast(e.message||'Не отправлено'));
-    return;
-  }
-  ch.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
+  pushChatMsg(ch,{from:'me',text:t,time:Date.now(),type:'text'});
+}
+function chatAttachFile(){
+  const ch=chats.find(x=>x.id===state.activeChat); if(!ch)return;
+  const i=document.createElement('input'); i.type='file'; i.accept='image/*,audio/*,.pdf,.doc,.docx,.zip,video/*';
+  i.onchange=()=>{
+    const f=i.files[0]; if(!f)return;
+    readFileAsData(f, async url=>{
+      const isImg=f.type.startsWith('image/');
+      const isAud=f.type.startsWith('audio/');
+      const type=isImg?'image':isAud?'audio':'file';
+      let cloud=url;
+      if(sbOn&&sbUser){
+        try{ cloud=await sbUploadDataUrl(url,'chat')||url; }catch(e){}
+        const label=type==='file'?('📎 '+f.name):(type==='image'?'🖼 фото':'🎵 аудио');
+        try{ await sbSendMessage(ch.id, label+' '+cloud); }catch(e){}
+      }
+      pushChatMsg(ch,{from:'me',type,url:cloud,name:f.name,text:'',time:Date.now()});
+      toast(isImg?'Фото отправлено':isAud?'Аудио отправлено':'Файл отправлен');
+    }, 8);
+  };
+  i.click();
+}
+let _rec=null, _recChunks=[];
+function chatToggleRec(){
+  const btn=$('#recBtn');
+  if(_rec){ _rec.stop(); return; }
+  if(!navigator.mediaDevices?.getUserMedia){ toast('Микрофон недоступен'); return; }
+  navigator.mediaDevices.getUserMedia({audio:true}).then(stream=>{
+    _recChunks=[];
+    _rec=new MediaRecorder(stream);
+    _rec.ondataavailable=e=>{ if(e.data.size) _recChunks.push(e.data); };
+    _rec.onstop=async()=>{
+      stream.getTracks().forEach(t=>t.stop());
+      btn?.classList.remove('rec');
+      const blob=new Blob(_recChunks,{type:'audio/webm'});
+      const reader=new FileReader();
+      reader.onload=async()=>{
+        const url=reader.result;
+        const ch=chats.find(x=>x.id===state.activeChat); if(!ch)return;
+        let cloud=url;
+        if(sbOn&&sbUser){
+          try{ cloud=await sbUploadDataUrl(url,'voice')||url; await sbSendMessage(ch.id,'🎵 '+cloud); }catch(e){}
+        }
+        pushChatMsg(ch,{from:'me',type:'audio',url:cloud,text:'',time:Date.now()});
+        toast('Голосовое отправлено');
+      };
+      reader.readAsDataURL(blob);
+      _rec=null;
+    };
+    _rec.start();
+    btn?.classList.add('rec');
+    toast('Запись... нажмите ещё раз чтобы отправить');
+  }).catch(()=>toast('Нет доступа к микрофону'));
 }
 
 function viewBookmarks(){
@@ -1348,18 +1457,45 @@ function viewOps(){
   if(!opsOn){ setTimeout(openOps,40); return viewHome(); }
   const list=reg();
   const likes=posts.reduce((a,p)=>a+(p.likes||0),0);
-  return `<div class="top"><div class="top-row"><button class="icon" onclick="go('home')"><svg viewBox="0 0 24 24">${I.back}</svg></button><h1>2010</h1></div></div>
+  const comments=posts.reduce((a,p)=>a+((p.comments&&p.comments.length)||0),0);
+  const media=posts.filter(p=>p.image).length;
+  const premium=list.filter(u=>u.premium||u.is_premium).length;
+  const bloggers=list.filter(u=>u.role==='blogger').length;
+  const top=posts.slice().sort((a,b)=>(b.likes||0)-(a.likes||0)).slice(0,8);
+  const cloud=sbOn?'онлайн':'офлайн';
+  return `<div class="top"><div class="top-row"><button class="icon" onclick="go('home')"><svg viewBox="0 0 24 24">${I.back}</svg></button><h1>2010 · Админ</h1></div></div>
   <div class="stats-grid">
     <div class="stat"><div class="n">${posts.length}</div><div class="l">Постов</div></div>
     <div class="stat"><div class="n">${list.length}</div><div class="l">Аккаунтов</div></div>
     <div class="stat"><div class="n">${fmt(likes)}</div><div class="l">Лайков</div></div>
-    <div class="stat"><div class="n">${list.filter(u=>u.verified).length}</div><div class="l">С галочкой</div></div>
+    <div class="stat"><div class="n">${fmt(comments)}</div><div class="l">Комментариев</div></div>
+    <div class="stat"><div class="n">${media}</div><div class="l">С медиа</div></div>
+    <div class="stat"><div class="n">${list.filter(u=>u.verified).length}</div><div class="l">Галочки</div></div>
+    <div class="stat"><div class="n">${premium}</div><div class="l">Premium</div></div>
+    <div class="stat"><div class="n">${bloggers}</div><div class="l">Блогеры</div></div>
   </div>
-  <div class="card" style="margin:12px"><h3>Выдача галочек</h3>
-    ${list.map(u=>`<div class="row">${av(u)}<div class="meta"><b>${esc(u.name)}</b><span>@${esc(u.handle)} · ${u.verified?'✓ есть':'нет'}</span></div>
-      <button class="btn-sm ${u.verified?'ghost':''}" onclick="opsVerify('${u.handle}')">${u.verified?'Снять':'Выдать'}</button></div>`).join('')}
+  <div class="card" style="margin:12px"><h3>Система</h3>
+    <div class="row"><div class="meta"><b>Supabase</b><span>${cloud}</span></div></div>
+    <div class="row"><div class="meta"><b>Сессия</b><span>@${esc(USERS.me?.handle||'—')}</span></div></div>
+    <div class="row"><div class="meta"><b>Чаты</b><span>${chats.length} диалогов</span></div></div>
+    <div class="row"><div class="meta"><b>Уведомления</b><span>${notifs.length}</span></div></div>
+  </div>
+  <div class="card" style="margin:12px"><h3>Топ посты</h3>
+    ${top.length?top.map(p=>`<div class="row"><div class="meta"><b>${esc((p.text||'').slice(0,70))||'—'}</b><span>@${esc(p.author)} · ${fmt(p.likes||0)} лайков · ${(p.comments||[]).length} комм.</span></div></div>`).join(''):'<div style="padding:12px;color:var(--muted)">Нет постов</div>'}
+  </div>
+  <div class="card" style="margin:12px"><h3>Пользователи · галочки / premium</h3>
+    ${list.map(u=>`<div class="row">${av(u)}<div class="meta"><b>${esc(u.name)}</b><span>@${esc(u.handle)} · ${u.role||'user'} · ${u.verified?'✓':''} ${(u.premium||u.is_premium)?'★':''}</span></div>
+      <button class="btn-sm ${u.verified?'ghost':''}" onclick="opsVerify('${u.handle}')">${u.verified?'Снять ✓':'Галочка'}</button>
+      <button class="btn-sm ghost" onclick="opsPremium('${u.handle}')">${(u.premium||u.is_premium)?'Снять ★':'Premium'}</button></div>`).join('')}
   </div>
   <div style="padding:16px"><button class="cta" onclick="opsOn=false;sessionStorage.removeItem('ten_ops');go('home')">Завершить доступ</button></div>`;
+}
+function opsPremium(handle){
+  const list=reg(); const u=list.find(x=>x.handle===handle); if(!u)return;
+  u.premium=!u.premium; if(u.premium) u.verified=true; saveReg(list);
+  if(USERS[handle]) {USERS[handle].premium=u.premium; if(u.premium) USERS[handle].verified=true}
+  if(USERS.me?.handle===handle){USERS.me.premium=u.premium; if(u.premium) USERS.me.verified=true}
+  saveAll(); render(); toast(u.premium?'Premium выдан':'Premium снят');
 }
 
 /* navigation */
@@ -1459,24 +1595,36 @@ function cycleRole(){
   USERS.me.role=r==='user'?'blogger':'user';
   saveAll(); render(); toast(USERS.me.role==='blogger'?'Роль: блогер — доступна аналитика':'Роль: пользователь');
 }
-function togLike(id,e){e?.stopPropagation();const p=posts.find(x=>String(x.id)===String(id));if(!p)return;
+const _likeBusy=new Set();
+function togLike(id,e){e?.preventDefault?.();e?.stopPropagation?.();
+  const p=posts.find(x=>String(x.id)===String(id));if(!p)return;
+  const key=String(p.id); if(_likeBusy.has(key))return; _likeBusy.add(key);
+  const finish=()=>setTimeout(()=>_likeBusy.delete(key),400);
   if(sbOn&&sbUser){
+    // optimistic
+    const was=state.liked.has(p.id);
+    if(was){state.liked.delete(p.id);p.likes=Math.max(0,(p.likes||0)-1)}else{state.liked.add(p.id);p.likes=(p.likes||0)+1}
+    render();
     sbToggleLike(p.id).then(r=>{
       if(r.liked){state.liked.add(p.id);p.likes=r.likes}else{state.liked.delete(p.id);p.likes=r.likes}
-      saveAll();render();
-    }).catch(()=>toast('Не удалось лайкнуть'));
+      saveAll();render();finish();
+    }).catch(()=>{
+      // rollback
+      if(was){state.liked.add(p.id);p.likes=(p.likes||0)+1}else{state.liked.delete(p.id);p.likes=Math.max(0,(p.likes||0)-1)}
+      render();toast('Не удалось лайкнуть');finish();
+    });
     return;
   }
-  if(apiOn&&apiToken){
+  if(typeof apiOn!=='undefined'&&apiOn&&apiToken){
     apiLike(p.id).then(r=>{
       if(r.liked){state.liked.add(p.id);p.likes=r.likes}else{state.liked.delete(p.id);p.likes=r.likes}
-      saveAll();render();
-    }).catch(()=>toast('Не удалось лайкнуть'));
+      saveAll();render();finish();
+    }).catch(()=>{toast('Не удалось лайкнуть');finish()});
     return;
   }
   if(state.liked.has(p.id)){state.liked.delete(p.id);p.likes=Math.max(0,(p.likes||0)-1)}
   else{state.liked.add(p.id);p.likes=(p.likes||0)+1}
-  saveAll();render()}
+  saveAll();render();finish()}
 function togRt(id,e){e?.stopPropagation();const p=posts.find(x=>String(x.id)===String(id));if(!p)return;
   if(state.rt.has(p.id)){state.rt.delete(p.id);p.reposts=Math.max(0,(p.reposts||0)-1);toast('Репост убран')}
   else{state.rt.add(p.id);p.reposts=(p.reposts||0)+1;toast('Репост')}
