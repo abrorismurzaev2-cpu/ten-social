@@ -1237,7 +1237,7 @@ async function sbLoadMessages(convId){
     .order('created_at', { ascending:true })
     .limit(200);
   if(error) throw error;
-  return (data||[]).map(m=>({ id:m.id, from:m.sender_id===sbUser.id?'me':'them', text:m.text, time:m.created_at }));
+  return (data||[]).map(m=>({ id:m.id, from:m.sender_id===sbUser.id?'me':'them', text:m.text, time:m.created_at?Date.parse(m.created_at):Date.now(), type:m.type||'text', url:m.file_url||null }));
 }
 async function sbSendMessage(convId, text, meta){
   meta = meta || {};
