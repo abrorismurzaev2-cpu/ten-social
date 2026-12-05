@@ -472,13 +472,19 @@ check:'<path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>'
 const SB_URL = 'https://nmpzqzrnicjjqlmdngrj.supabase.co';
 const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tcHpxenJuaWNqanFsbWRuZ3JqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwMjE5MjQsImV4cCI6MjEwNjU5NzkyNH0.4LnDAvJbgF-tdjkF4auq_4hVldNbqMnHaZPHyhP-3R0';
 const sb = (window.supabase && window.supabase.createClient)
-  ? window.supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, autoRefreshToken: true } })
+  ? window.supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } })
   : null;
 let sbOn = !!sb, sbUser = null, sbProfile = null;
+
+function phoneToEmail(phone){
+  const d = String(phone||'').replace(/\D/g,'');
+  return d + '@ten.phone';
+}
 
 async function sbReady(){
   if(!sb) return false;
   try{
+    // OAuth redirect
     const { data: { session } } = await sb.auth.getSession();
     if(session?.user){ sbUser = session.user; await sbLoadProfile(); }
     return true;
@@ -486,7 +492,17 @@ async function sbReady(){
 }
 async function sbLoadProfile(){
   if(!sbUser) return null;
-  const { data } = await sb.from('profiles').select('*').eq('id', sbUser.id).maybeSingle();
+  let { data } = await sb.from('profiles').select('*').eq('id', sbUser.id).maybeSingle();
+  if(!data){
+    // create missing profile from metadata
+    const md = sbUser.user_metadata || {};
+    const handle = (md.handle || ('user'+sbUser.id.replace(/-/g,'').slice(0,8))).toLowerCase();
+    await sb.from('profiles').upsert({
+      id: sbUser.id, handle, display_name: md.display_name || md.name || handle,
+      emoji: md.emoji || '🔥', phone: md.phone || '', role: md.role || 'user'
+    });
+    ({ data } = await sb.from('profiles').select('*').eq('id', sbUser.id).maybeSingle());
+  }
   sbProfile = data; return data;
 }
 function sbToLocal(prof){
@@ -497,17 +513,36 @@ function sbToLocal(prof){
     bannerVideo:'', avatarPhoto:prof.avatar_url||'', aura:prof.aura||'', phone:'', email:sbUser?.email||'' };
 }
 async function sbSignUp({ email, password, handle, name, phone, emoji, role }){
-  const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ handle, display_name:name, phone:phone||'', emoji:emoji||'🔥', role:role||'user' } } });
+  const em = email || phoneToEmail(phone);
+  const { data, error } = await sb.auth.signUp({
+    email: em, password,
+    options:{ data:{ handle, display_name:name, phone:phone||'', emoji:emoji||'🔥', role:role||'user' } }
+  });
   if(error) throw error;
-  sbUser = data.user;
+  sbUser = data.user || (await sb.auth.getUser()).data.user;
+  // if session null (email confirm), sign in immediately (autoconfirm should be on)
+  if(!sbUser){
+    const li = await sb.auth.signInWithPassword({ email: em, password });
+    if(li.error) throw li.error;
+    sbUser = li.data.user;
+  }
   if(sbUser){
-    await sb.from('profiles').upsert({ id:sbUser.id, handle, display_name:name, emoji:emoji||'🔥', phone:phone||'', role: role==='blogger'?'blogger':'user' });
+    await sb.from('profiles').upsert({
+      id: sbUser.id, handle: handle.toLowerCase(), display_name: name,
+      emoji: emoji||'🔥', phone: phone||'', role: role==='blogger'?'blogger':'user'
+    });
     await sbLoadProfile();
   }
   return data;
 }
-async function sbSignIn(email, password){
-  if(!email.includes('@')) throw new Error('Для облачного входа укажите email');
+async function sbSignIn(login, password){
+  let email = (login||'').trim().toLowerCase();
+  if(!email.includes('@')){
+    // phone or handle: try phone digits as email
+    const digits = email.replace(/\D/g,'');
+    if(digits.length>=10) email = phoneToEmail(digits);
+    else throw new Error('Введите email или номер телефона');
+  }
   const { data, error } = await sb.auth.signInWithPassword({ email, password });
   if(error) throw error;
   sbUser = data.user; await sbLoadProfile(); return data;
@@ -524,7 +559,7 @@ async function sbHandleFree(h){
 async function sbLoadPosts(){
   const { data, error } = await sb.from('posts')
     .select('id,text,image_url,like_count,repost_count,reply_count,created_at, author:profiles!author_id(id,handle,display_name,emoji,is_verified,avatar_url)')
-    .order('created_at', { ascending:false }).limit(50);
+    .order('created_at', { ascending:false }).limit(60);
   if(error) throw error;
   const ids = (data||[]).map(p=>p.id);
   let liked = new Set();
@@ -538,20 +573,29 @@ async function sbLoadPosts(){
       .select('id,post_id,text,created_at, author:profiles!author_id(handle,display_name,emoji)')
       .in('post_id', ids).order('created_at', { ascending:true });
     (cms||[]).forEach(c=>{
-      (commentsBy[c.post_id]||(commentsBy[c.post_id]=[])).push({ id:c.id, text:c.text, user:c.author?.handle, name:c.author?.display_name, handle:c.author?.handle, time:0 });
+      (commentsBy[c.post_id]||(commentsBy[c.post_id]=[])).push({
+        id:c.id, text:c.text, user:c.author?.handle, name:c.author?.display_name, handle:c.author?.handle, time:0
+      });
     });
   }
+  // load all profiles for authors into USERS
   posts = (data||[]).map(p=>{
     const a = p.author||{};
     const mine = sbProfile && a.handle === sbProfile.handle;
-    if(a.handle && !USERS[a.handle] && !mine){
-      USERS[a.handle] = { handle:a.handle, name:a.display_name||a.handle, emoji:a.emoji||'👤', verified:!!a.is_verified, avatarPhoto:a.avatar_url||'', role:'user', bio:'', followers:0, following:0 };
+    if(a.handle && !mine){
+      USERS[a.handle] = {
+        handle:a.handle, name:a.display_name||a.handle, emoji:a.emoji||'👤',
+        verified:!!a.is_verified, avatarPhoto:a.avatar_url||'', role:'user', bio:'', followers:0, following:0
+      };
     }
-    return { id:p.id, author: mine?'me':(a.handle||'unknown'), text:p.text||'', image:p.image_url||null,
+    return {
+      id:p.id, author: mine?'me':(a.handle||'unknown'), text:p.text||'', image:p.image_url||null,
       likes:p.like_count||0, reposts:p.repost_count||0, comments:commentsBy[p.id]||[],
-      createdAt:p.created_at?Date.parse(p.created_at):Date.now(), time:0 };
+      createdAt:p.created_at?Date.parse(p.created_at):Date.now(), time:0
+    };
   });
   state.liked = liked;
+  return posts;
 }
 async function sbUploadDataUrl(dataUrl, folder){
   if(!dataUrl?.startsWith('data:')||!sbUser) return null;
@@ -592,6 +636,56 @@ async function sbAddComment(postId, text){
 async function sbUpdateProfile(patch){
   const { error } = await sb.from('profiles').update(patch).eq('id', sbUser.id);
   if(error) throw error; await sbLoadProfile();
+}
+/* Conversations / DMs */
+async function sbListConversations(){
+  const { data, error } = await sb.from('conversations')
+    .select('id,updated_at,user_a,user_b')
+    .or(`user_a.eq.${sbUser.id},user_b.eq.${sbUser.id}`)
+    .order('updated_at', { ascending:false });
+  if(error) throw error;
+  const list = [];
+  for(const c of (data||[])){
+    const peerId = c.user_a === sbUser.id ? c.user_b : c.user_a;
+    const { data: peer } = await sb.from('profiles').select('handle,display_name,emoji,avatar_url').eq('id', peerId).maybeSingle();
+    const { data: last } = await sb.from('messages').select('text,created_at,sender_id').eq('conversation_id', c.id).order('created_at',{ascending:false}).limit(1).maybeSingle();
+    list.push({
+      id: c.id,
+      user: peer?.handle || 'user',
+      peer: peer || { handle:'user', display_name:'User', emoji:'👤' },
+      messages: last ? [{ from: last.sender_id===sbUser.id?'me':'them', text: last.text, time: last.created_at }] : []
+    });
+  }
+  return list;
+}
+async function sbOpenConversation(handle){
+  const { data, error } = await sb.rpc('open_conversation', { peer_handle: handle });
+  if(error) throw error;
+  return data; // uuid
+}
+async function sbLoadMessages(convId){
+  const { data, error } = await sb.from('messages')
+    .select('id,text,created_at,sender_id')
+    .eq('conversation_id', convId)
+    .order('created_at', { ascending:true })
+    .limit(200);
+  if(error) throw error;
+  return (data||[]).map(m=>({ id:m.id, from:m.sender_id===sbUser.id?'me':'them', text:m.text, time:m.created_at }));
+}
+async function sbSendMessage(convId, text){
+  const { data, error } = await sb.from('messages').insert({
+    conversation_id: convId, sender_id: sbUser.id, text
+  }).select('id,text,created_at').single();
+  if(error) throw error;
+  await sb.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', convId);
+  return data;
+}
+async function sbGoogle(){
+  const { error } = await sb.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: location.origin + location.pathname }
+  });
+  if(error) throw error;
 }
 /* ========== end Supabase ========== */
 
@@ -954,8 +1048,9 @@ function viewAuth(){
       <div class="field"><label>Роль</label>
         <select id="arole"><option value="user">Пользователь</option><option value="blogger">Блогер</option></select>
       </div>
-      <div class="field"><label>Email (для входа)</label>
-        <input id="aemail" type="email" maxlength="80" placeholder="you@mail.com" value="${esc(state.regDraft.email||'')}">
+      <div class="field"><label>Email (необязательно)</label>
+        <input id="aemail" type="email" maxlength="80" placeholder="можно пропустить — вход по телефону" value="${esc(state.regDraft.email||'')}">
+        <div class="hint-private">Вход: номер телефона + пароль</div>
       </div>
       <div class="field"><label>Пароль</label>
         <input id="apass" type="password" maxlength="64" placeholder="минимум 6 символов">
@@ -969,27 +1064,19 @@ function viewAuth(){
     <div class="logo-row"><h1>TEN</h1></div>
     <p>Вход для существующих аккаунтов</p>
     <div class="err" id="aerr"></div>
-    <div class="field"><label>Email или никнейм</label><input id="ahandle" maxlength="80" placeholder="you@mail.com или username" autocomplete="username"></div>
+    <div class="field"><label>Телефон или email</label><input id="ahandle" maxlength="80" placeholder="+7900... или you@mail.com" autocomplete="username"></div>
     <div class="field"><label>Пароль</label><input id="apass" type="password" maxlength="64" placeholder="Ваш пароль"></div>
     <button class="cta solid-cta" onclick="doAuth()">Войти</button>
   </div></div>`;
 }
 function aerr(t){const e=$('#aerr');if(e)e.textContent=t||''}
 function googleAuth(){
-  // Без Google Client ID — быстрый вход с уникальным ником (можно привязать OAuth позже)
-  const n = 'user' + Math.random().toString(36).slice(2,8);
-  const name = 'Google User';
-  const email = n + '@gmail.com';
-  const pass = 'g_' + Math.random().toString(36).slice(2,12);
-  if(apiOn){
-    apiRegister({handle:n,email,password:pass,displayName:name,phone:'',emoji:'🔵',role:'user'})
-      .then(u=>{ const local=apiUserToLocal(u); loginSession({...local,passwordHash:h(pass)}); state.view='home'; render(); toast('Вход через Google'); })
-      .catch(e=>toast(e.message||'Google вход недоступен'));
-    return;
-  }
-  const err=register(name,n,pass,'🔵','user','',email);
-  if(err) return toast(err);
-  state.view='home'; render(); toast('Вход через Google (локально)');
+  if(!sbOn){ toast('Облако недоступно'); return; }
+  toast('Переход в Google...');
+  sbGoogle().catch(e=>{
+    console.warn(e);
+    toast('Google не настроен в Supabase. Используйте регистрацию по телефону.');
+  });
 }
 
 function regGoPhone(){
@@ -1043,24 +1130,23 @@ function regFinish(){
   const email=($('#aemail')?.value||'').trim().toLowerCase();
   const pass=$('#apass')?.value||'';
   const role=$('#arole')?.value||'user';
-  if(!email) return aerr('Укажите email для входа');
   if(!pass||pass.length<6) return aerr('Пароль от 6 символов');
+  if(!d.phone) return aerr('Сначала подтвердите телефон');
   (async()=>{
     try{
       if(sbOn){
-        await sbSignUp({email,password:pass,handle:d.handle,name:d.name,phone:d.phone,emoji:state.emojiPick,role});
-        const local=sbToLocal(sbProfile)||{name:d.name,handle:d.handle,emoji:state.emojiPick,role,verified:false,premium:false,bio:'',followers:0,following:0,banner:'',avatarPhoto:'',email};
+        const em = email || (String(d.phone).replace(/\D/g,'')+'@ten.phone');
+        await sbSignUp({email:em,password:pass,handle:d.handle,name:d.name,phone:d.phone,emoji:state.emojiPick,role});
+        const local=sbToLocal(sbProfile)||{name:d.name,handle:d.handle,emoji:state.emojiPick,role,verified:false,premium:false,bio:'',followers:0,following:0,banner:'',avatarPhoto:'',email:em};
         loginSession({...local,passwordHash:h(pass)});
         try{ await sbLoadPosts(); }catch(e){console.warn(e)}
+        try{ chats = await sbListConversations(); }catch(e){}
       } else if(apiOn){
-        const u=await apiRegister({handle:d.handle,email,password:pass,displayName:d.name,phone:d.phone,emoji:state.emojiPick,role});
-        const local=apiUserToLocal(u);
-        const list=reg();
-        if(!list.some(x=>x.handle===local.handle)){ list.push({...local,passwordHash:h(pass),phone:d.phone||''}); saveReg(list); }
-        loginSession({...local,passwordHash:h(pass)});
+        const u=await apiRegister({handle:d.handle,email:email||(d.phone+'@ten.phone'),password:pass,displayName:d.name,phone:d.phone,emoji:state.emojiPick,role});
+        loginSession({...apiUserToLocal(u),passwordHash:h(pass)});
         try{ await apiLoadFeed('forYou'); }catch(e){}
       } else {
-        const err=register(d.name,d.handle,pass,state.emojiPick,role,d.phone,email);
+        const err=register(d.name,d.handle,pass,state.emojiPick,role,d.phone,email||(d.phone+'@ten.local'));
         if(err) return aerr(err);
       }
       state.regDraft={}; state.regStep=1; state.view='home';
@@ -1072,18 +1158,16 @@ function doAuth(){
   const ident=$('#ahandle')?.value; const pass=$('#apass')?.value;
   (async()=>{
     try{
-      if(sbOn && ident && String(ident).includes('@')){
+      if(sbOn){
         await sbSignIn(ident, pass);
         const local=sbToLocal(sbProfile);
         if(!local) throw new Error('Профиль не найден');
         loginSession({...local,passwordHash:h(pass)});
         try{ await sbLoadPosts(); }catch(e){console.warn(e)}
+        try{ chats = await sbListConversations(); }catch(e){}
       } else if(apiOn){
         const u=await apiLogin(ident,pass);
-        const local=apiUserToLocal(u);
-        const list=reg();
-        if(!list.some(x=>x.handle===local.handle)){ list.push({...local,passwordHash:h(pass)}); saveReg(list); }
-        loginSession({...local,passwordHash:h(pass)});
+        loginSession({...apiUserToLocal(u),passwordHash:h(pass)});
         try{ await apiLoadFeed('forYou'); }catch(e){}
       } else {
         const err=login(ident,pass);
@@ -1166,14 +1250,20 @@ function viewChat(){
 }
 function sendMsg(){
   const inp=$('#cinput'); if(!inp)return; const t=inp.value.trim(); if(!t)return;
-  const c=chats.find(x=>x.id===state.activeChat); if(!c)return;
-  if(apiOn&&apiToken){
-    apiSendMessage(c.id,t).then(r=>{
-      c.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
+  const ch=chats.find(x=>x.id===state.activeChat); if(!ch)return;
+  if(sbOn&&sbUser){
+    sbSendMessage(ch.id,t).then(()=>{
+      ch.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
     }).catch(e=>toast(e.message||'Не отправлено'));
     return;
   }
-  c.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
+  if(apiOn&&apiToken){
+    apiSendMessage(ch.id,t).then(()=>{
+      ch.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
+    }).catch(e=>toast(e.message||'Не отправлено'));
+    return;
+  }
+  ch.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
 }
 
 function viewBookmarks(){
@@ -1273,7 +1363,10 @@ function viewOps(){
 }
 
 /* navigation */
-function go(v){ state.view=v; state.activeChat=null; render(); window.scrollTo({top:0,behavior:'smooth'}) }
+async function go(v){
+  if(v==='home' && sbOn && sbUser){ try{ await sbLoadPosts(); }catch(e){} }
+  if(v==='messages' && sbOn && sbUser && state.activeChat==null){ try{ chats = await sbListConversations(); }catch(e){} }
+ state.view=v; state.activeChat=null; render(); window.scrollTo({top:0,behavior:'smooth'}) }
 function openProfile(h){ state.view='profile'; state.profileHandle=h; render() }
 let logoN=0,logoT;
 function logoClick(){
@@ -1403,22 +1496,32 @@ function shareP(id){
 }
 function copy(u){navigator.clipboard?.writeText(u).then(()=>toast('Ссылка скопирована'))||toast(u)}
 function startChat(handle){
-  if(apiOn&&apiToken){
-    apiOpenConversation(handle).then(async d=>{
-      let c=chats.find(x=>x.id===d.id || x.user===handle);
-      if(!c){ c={id:d.id,user:handle,messages:[]}; chats.unshift(c) }
-      else { c.id=d.id; c.user=handle }
-      try{
-        const m=await apiMessages(d.id);
-        c.messages=(m.messages||[]).map(x=>({from:x.fromMe?'me':'them',text:x.text,time:x.createdAt}));
-      }catch{}
-      state.view='messages'; state.activeChat=c.id; saveAll(); render();
+  if(sbOn&&sbUser){
+    sbOpenConversation(handle).then(async id=>{
+      let ch=chats.find(x=>x.id===id || x.user===handle);
+      if(!ch){ ch={id,user:handle,messages:[]}; chats.unshift(ch) }
+      else { ch.id=id; ch.user=handle }
+      try{ ch.messages = await sbLoadMessages(id); }catch(e){console.warn(e)}
+      state.view='messages'; state.activeChat=ch.id; saveAll(); render();
     }).catch(e=>toast(e.message||'Не удалось открыть чат'));
     return;
   }
-  let c=chats.find(x=>x.user===handle);
-  if(!c){ c={id:Date.now(),user:handle,messages:[]}; chats.unshift(c) }
-  state.view='messages'; state.activeChat=c.id; saveAll(); render();
+  if(apiOn&&apiToken){
+    apiOpenConversation(handle).then(async d=>{
+      let ch=chats.find(x=>x.id===d.id || x.user===handle);
+      if(!ch){ ch={id:d.id,user:handle,messages:[]}; chats.unshift(ch) }
+      else { ch.id=d.id; ch.user=handle }
+      try{
+        const m=await apiMessages(d.id);
+        ch.messages=(m.messages||[]).map(x=>({from:x.fromMe?'me':'them',text:x.text,time:x.createdAt}));
+      }catch{}
+      state.view='messages'; state.activeChat=ch.id; saveAll(); render();
+    }).catch(e=>toast(e.message||'Не удалось открыть чат'));
+    return;
+  }
+  let ch=chats.find(x=>x.user===handle);
+  if(!ch){ ch={id:Date.now(),user:handle,messages:[]}; chats.unshift(ch) }
+  state.view='messages'; state.activeChat=ch.id; saveAll(); render();
 }
 
 function openComposer(){
@@ -1617,6 +1720,7 @@ restore();
     console.log('TEN Supabase online');
     loginSession({...sbToLocal(sbProfile), passwordHash:'sb'});
     try{ await sbLoadPosts(); }catch(e){console.warn(e)}
+    try{ chats = await sbListConversations(); }catch(e){console.warn(e)}
   } else {
     await detectApi();
     if(apiOn && apiToken){
