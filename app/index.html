@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <link rel="manifest" href="./manifest.json">
 <title>TEN</title>
+<!-- Layout inspired by MIT template: https://github.com/itsaivivek/X-Twitter-Clone
+     Visual proportions reference: https://github.com/marc-techdev/x-clone
+     Logic, auth, TEN features: original -->
 <style>
 :root{
   --bg:#000;--card:#0c0c0c;--elev:#141414;--line:#242424;
@@ -47,15 +50,16 @@ img{max-width:100%;display:block}
 @keyframes navIn{from{opacity:0;transform:translateX(-8px)}to{opacity:1;transform:none}}
 
 
-.app{display:flex;max-width:1220px;margin:0 auto;min-height:100vh}
-.side{width:244px;padding:10px 10px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:2px}
-.main{flex:1;max-width:600px;border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh}
-.rail{width:320px;padding:12px;position:sticky;top:0;height:100vh;overflow:auto}
+.app{display:grid;grid-template-columns:minmax(72px,1fr) minmax(0,600px) minmax(0,1fr);max-width:1280px;margin:0 auto;min-height:100vh;justify-content:center}
+.side{width:100%;max-width:275px;margin-left:auto;padding:8px 8px 16px 12px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:1px}
+.main{width:100%;max-width:600px;border-left:1px solid var(--line);border-right:1px solid var(--line);min-height:100vh;background:var(--bg)}
+.rail{width:100%;max-width:350px;padding:8px 16px 16px 12px;position:sticky;top:0;height:100vh;overflow:auto}
 
-.brand{display:flex;align-items:center;padding:14px 16px;margin-bottom:8px;border-radius:var(--r);cursor:pointer;transition:background .25s var(--ease),transform .25s var(--spring)}
+
+.brand{display:flex;align-items:center;padding:12px 16px;margin-bottom:4px;border-radius:var(--pill);cursor:pointer;transition:background .25s var(--ease),transform .25s var(--spring);width:max-content}
 .brand:hover{background:var(--elev)}
-.brand:active{transform:scale(.97)}
-.brand b{font-size:26px;font-weight:900;letter-spacing:-1.6px}
+.brand:active{transform:scale(.96)}
+.brand b{font-size:28px;font-weight:900;letter-spacing:-1.8px}
 
 
 .nav-btn{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:var(--pill);font-size:17px;font-weight:500;width:max-content;max-width:100%;animation:navIn .4s var(--ease) both}
@@ -66,11 +70,11 @@ img{max-width:100%;display:block}
 .nav-btn svg{width:22px;height:22px;fill:currentColor;flex-shrink:0}
 .nav-btn .dot{margin-left:auto;background:var(--acc);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
 
-.cta{margin-top:12px;background:var(--text);color:var(--bg);font-weight:700;padding:14px;border-radius:var(--pill);width:100%;font-size:15px;box-shadow:0 8px 28px rgba(0,0,0,.25)}
-.cta:hover{transform:translateY(-1px);box-shadow:0 12px 32px rgba(0,0,0,.35)}
-.cta:active{transform:scale(.98)}
-.cta:disabled{opacity:.4;transform:none;box-shadow:none}
-.cta.danger{background:var(--acc);color:#fff;box-shadow:0 8px 28px rgba(225,29,46,.35)}
+.cta{margin-top:14px;background:var(--text);color:var(--bg);font-weight:800;padding:15px;border-radius:var(--pill);width:90%;font-size:16px;letter-spacing:-.2px}
+.cta:hover{opacity:.9}
+.cta:active{transform:scale(.97)}
+.cta:disabled{opacity:.4}
+.cta.danger{background:var(--acc);color:#fff}
 
 
 .me-chip{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:var(--r);cursor:pointer}
@@ -99,9 +103,10 @@ img{max-width:100%;display:block}
 .tab.on::after{content:'';position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:52px;height:3px;background:var(--text);border-radius:3px;animation:fadeIn .25s var(--ease)}
 
 
-.composer{display:flex;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
-.composer textarea{width:100%;min-height:52px;resize:none;font-size:17px;line-height:1.4}
+.composer{display:flex;gap:12px;padding:16px;border-bottom:1px solid var(--line)}
+.composer textarea{width:100%;min-height:56px;resize:none;font-size:19px;line-height:1.4;font-weight:400}
 .composer textarea::placeholder{color:var(--faint)}
+
 .comp-tools{display:flex;align-items:center;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .icon{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--acc)}
 .icon:hover{background:var(--acc-dim)}
@@ -125,8 +130,9 @@ img{max-width:100%;display:block}
 .post-tx{margin:4px 0 10px;font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
 .post-tx .tag{color:var(--acc2);font-weight:600}
 .post-img{width:100%;max-height:320px;object-fit:cover;border-radius:16px;border:1px solid var(--line);margin:4px 0 10px}
-.acts{display:flex;justify-content:space-between;max-width:380px;margin-left:-8px}
-.act{display:flex;align-items:center;gap:5px;color:var(--muted);font-size:13px;padding:7px 9px;border-radius:var(--pill);transition:.15s}
+.acts{display:flex;justify-content:space-between;max-width:420px;margin-left:-8px}
+.act{display:flex;align-items:center;gap:6px;color:var(--muted);font-size:13px;padding:7px 10px;border-radius:var(--pill);transition:background .2s var(--ease),color .2s}
+
 .act:hover{background:var(--elev);color:var(--text)}
 .act svg{width:16px;height:16px;fill:currentColor}
 .act.liked{color:var(--like)}
@@ -246,16 +252,26 @@ img{max-width:100%;display:block}
 .mob button svg{width:22px;height:22px;fill:currentColor}
 .mob.hide{display:none!important}
 
-@media(max-width:1100px){.rail{display:none}}
+@media(max-width:1100px){
+  .app{grid-template-columns:minmax(64px,80px) minmax(0,600px) minmax(0,1fr)}
+  .side .nav-btn span,.side .brand b,.side .cta,.side .me-chip .n,.side .me-chip .h{display:none}
+  .side{max-width:80px;align-items:center;padding:8px 4px}
+  .side .nav-btn{padding:12px;justify-content:center}
+  .side .me-chip{justify-content:center}
+  .rail{max-width:300px}
+}
+@media(max-width:960px){.rail{display:none}.app{grid-template-columns:minmax(64px,80px) minmax(0,600px)}}
 @media(max-width:720px){
+  .app{grid-template-columns:1fr}
   .side{display:none}
   .main{border:none;max-width:none;padding-bottom:88px}
   .main.chat-on{padding-bottom:0}
   .mob{display:flex}
   .chat{height:100dvh}
-  .sheet{border-radius:16px 16px 0 0;max-height:94vh}
+  .sheet{border-radius:20px 20px 0 0;max-height:94vh}
   .mask{align-items:flex-end;padding:0}
 }
+
 </style>
 </head>
 <body>
@@ -721,7 +737,7 @@ function renderSide(){
     ['messages',I.mail,'Сообщения'],['bookmarks',I.bm,'Закладки'],['profile',I.user,'Профиль'],['settings',I.set,'Настройки']];
   if(USERS.me.role==='blogger'||USERS.me.role==='company') items.splice(6,0,['analytics',I.chart,'Аналитика']);
   $('#side').innerHTML=`<div class="brand" onclick="logoClick()"><b>TEN</b></div>
-    ${items.map(([v,ic,l])=>`<button class="nav-btn ${state.view===v?'on':''}" onclick="go('${v}')"><svg viewBox="0 0 24 24">${ic}</svg>${l}</button>`).join('')}
+    ${items.map(([v,ic,l])=>`<button class="nav-btn ${state.view===v?'on':''}" onclick="go('${v}')"><svg viewBox="0 0 24 24">${ic}</svg><span>${l}</span></button>`).join('')}
     <button class="cta" onclick="openComposer()">Опубликовать</button>
     <div class="me-chip" onclick="go('profile')">${av(USERS.me)}<div><div class="n">${esc(USERS.me.name)}</div><div class="h">@${esc(USERS.me.handle)}</div></div></div>`;
 }
