@@ -1,0 +1,44 @@
+name: Build Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'android-webview/**'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build debug APK
+        working-directory: android-webview
+        run: |
+          chmod +x gradlew 2>/dev/null || true
+          # Generate wrapper if missing
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.2.1 || true
+          fi
+          # Fallback: use gradle directly with android plugin via local setup
+          echo "sdk.dir=$ANDROID_SDK_ROOT" > local.properties
+          # Install gradle wrapper jar approach
+          curl -sL https://services.gradle.org/distributions/gradle-8.2.1-bin.zip -o /tmp/gradle.zip
+          sudo unzip -q /tmp/gradle.zip -d /opt
+          /opt/gradle-8.2.1/bin/gradle :app:assembleDebug --no-daemon
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ten-app-debug
+          path: android-webview/app/build/outputs/apk/debug/*.apk

@@ -3,6 +3,11 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<meta name="theme-color" content="#000000">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
 <title>TEN — Social</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -554,9 +559,9 @@ const SPACES = [
 
 
 /* ============ API CLIENT ============ */
-const API_BASE = (location.port === '3000' || location.hostname === 'localhost') 
+const API_BASE = (location.port === '3000' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')
   ? ''  // same origin when served by backend
-  : 'http://localhost:3000';
+  : ''; // pure static / GitHub Pages — offline demo mode
 
 let authToken = localStorage.getItem('ten_token') || null;
 let currentUser = null;
@@ -576,6 +581,7 @@ async function api(path, options = {}) {
 }
 
 async function tryLoginDemo() {
+  if (!API_BASE && location.port !== '3000' && location.hostname !== 'localhost') return false;
   if (authToken) {
     try {
       const { user } = await api('/api/me');
@@ -589,29 +595,27 @@ async function tryLoginDemo() {
 // Hydrate posts from API if possible
 async function hydrateFromApi() {
   try {
-    const { posts: remote } = await api('/api/posts?limit=30');
+    const data = await api('/api/posts?limit=30');
+    const remote = data && data.posts;
     if (remote && remote.length) {
-      // Map to internal shape
-      posts = remote.map((p, i) => ({
+      posts = remote.map((p) => ({
         id: p.id,
-        author: p.author.handle === 'ten_user' ? 'me' : (Object.keys(USERS).find(k => USERS[k].handle === p.author.handle) || p.author.handle),
+        author: (p.author && p.author.handle === 'ten_user') ? 'me' : (Object.keys(USERS).find(k => USERS[k].handle === (p.author && p.author.handle)) || (p.author && p.author.handle) || 'ten'),
         text: p.text,
-        time: Math.max(1, Math.floor((Date.now() - new Date(p.created_at).getTime()) / 60000)),
-        likes: p.like_count,
-        reposts: p.repost_count,
-        replies: p.reply_count,
+        time: Math.max(0, Math.floor((Date.now() - new Date(p.created_at).getTime()) / 60000)),
+        likes: p.like_count || 0,
+        reposts: p.repost_count || 0,
+        replies: p.reply_count || 0,
         _remoteId: p.id,
-        liked: p.liked,
-        bookmarked: p.bookmarked,
+        liked: !!p.liked,
+        bookmarked: !!p.bookmarked,
       }));
-      // Update liked/bookmarked sets
       state.liked = new Set(posts.filter(p => p.liked).map(p => p.id));
       state.bookmarked = new Set(posts.filter(p => p.bookmarked).map(p => p.id));
-      console.log('Hydrated', posts.length, 'posts from API');
       return true;
     }
   } catch (e) {
-    console.log('Running in offline/demo mode (API unavailable)');
+    console.log('Offline/demo mode');
   }
   return false;
 }
@@ -1373,14 +1377,15 @@ sendChatMessage = function() { _origSendChat(); saveState(); };
 
 /* ============ INIT ============ */
 (async function boot() {
-  loadState();
-  await tryLoginDemo();
-  await hydrateFromApi();
+  try { loadState(); } catch (e) { console.warn(e); }
+  try { await tryLoginDemo(); } catch (e) {}
+  try { await hydrateFromApi(); } catch (e) {}
   renderApp();
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape') { closeComposer(); closeThread(); }
   });
 })();
+</script>
 
 <div class="modal-overlay" id="composer-modal" onclick="if(event.target===this)closeComposer()">
   <div class="modal" onclick="event.stopPropagation()">
