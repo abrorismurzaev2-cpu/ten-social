@@ -410,6 +410,92 @@ moon:'<path d="M12 3a9 9 0 109 9c0-4.97-4.03-9-9-9z"/>',
 check:'<path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>'
 };
 
+
+/* ========== API bridge (shared posts/likes/comments/messages) ========== */
+const API_BASE = (location.port === '3000' || location.hostname === 'localhost')
+  ? '' : (localStorage.getItem('ten_api') || '');
+let apiOn = false;
+let apiToken = localStorage.getItem('ten_api_token') || '';
+
+async function api(path, opts = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(opts.headers || {}) };
+  if (apiToken) headers.Authorization = 'Bearer ' + apiToken;
+  const r = await fetch(API_BASE + path, { ...opts, headers });
+  const data = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(data.error || ('HTTP ' + r.status));
+  return data;
+}
+async function detectApi() {
+  try {
+    const r = await fetch((API_BASE || '') + '/api/health', { cache: 'no-store' });
+    if (r.ok) { apiOn = true; return true; }
+  } catch {}
+  apiOn = false; return false;
+}
+function apiUserToLocal(u) {
+  return {
+    id: u.id, name: u.display_name || u.name, handle: u.handle,
+    emoji: u.emoji || '🔥', role: u.role || 'user',
+    verified: !!(u.is_verified ?? u.verified), premium: !!(u.is_premium ?? u.premium),
+    bio: u.bio || '', followers: u.followers || 0, following: u.following || 0,
+    banner: '', bannerVideo: '', avatarPhoto: '', phone: '', email: u.email || '',
+  };
+}
+async function apiLoadFeed(feed) {
+  const d = await api('/api/posts?limit=50' + (feed === 'following' ? '&feed=following' : ''));
+  posts = (d.posts || []).map(p => ({
+    id: p.id, author: p.author === (USERS.me && USERS.me.handle) ? 'me' : p.author,
+    text: p.text, image: p.image, likes: p.likes || 0, reposts: p.reposts || 0,
+    comments: p.comments || [], createdAt: p.createdAt ? Date.parse(p.createdAt) || Date.now() : Date.now(),
+    time: 0,
+  }));
+  state.liked = new Set((d.posts || []).filter(p => p.liked).map(p => p.id));
+  state.saved = new Set((d.posts || []).filter(p => p.saved).map(p => p.id));
+  // expose authors
+  (d.posts || []).forEach(p => {
+    if (p.author && p.author !== 'me' && !USERS[p.author]) {
+      USERS[p.author] = { handle: p.author, name: p.name || p.author, emoji: p.emoji || '👤', verified: !!p.verified, role: 'user', bio: '', followers: 0, following: 0 };
+    }
+  });
+}
+async function apiCreatePost(text, image) {
+  const d = await api('/api/posts', { method: 'POST', body: JSON.stringify({ text, image }) });
+  return d.post;
+}
+async function apiLike(id) {
+  return api('/api/posts/' + encodeURIComponent(id) + '/like', { method: 'POST', body: '{}' });
+}
+async function apiComment(id, text) {
+  return api('/api/posts/' + encodeURIComponent(id) + '/comments', { method: 'POST', body: JSON.stringify({ text }) });
+}
+async function apiRegister(payload) {
+  const d = await api('/api/auth/register', { method: 'POST', body: JSON.stringify(payload) });
+  apiToken = d.token; localStorage.setItem('ten_api_token', apiToken);
+  return d.user;
+}
+async function apiLogin(login, password) {
+  const d = await api('/api/auth/login', { method: 'POST', body: JSON.stringify({ login, password }) });
+  apiToken = d.token; localStorage.setItem('ten_api_token', apiToken);
+  return d.user;
+}
+async function apiConversations() {
+  return api('/api/conversations');
+}
+async function apiOpenConversation(handle) {
+  return api('/api/conversations', { method: 'POST', body: JSON.stringify({ handle }) });
+}
+async function apiMessages(id) {
+  return api('/api/conversations/' + encodeURIComponent(id) + '/messages');
+}
+async function apiSendMessage(id, text) {
+  return api('/api/conversations/' + encodeURIComponent(id) + '/messages', { method: 'POST', body: JSON.stringify({ text }) });
+}
+async function apiFollow(handle) {
+  return api('/api/users/' + encodeURIComponent(handle) + '/follow', { method: 'POST', body: '{}' });
+}
+/* ========== end API bridge ========== */
+
+
 let USERS={};
 let posts=[];
 let notifs=[];
@@ -742,15 +828,49 @@ function regFinish(){
   const email=($('#aemail')?.value||'').trim().toLowerCase();
   const pass=$('#apass')?.value||'';
   const role=$('#arole')?.value||'user';
-  const err=register(d.name,d.handle,pass,state.emojiPick,role,d.phone,email);
-  if(err) return aerr(err);
-  state.regDraft={}; state.regStep=1; state.view='home'; render();
-  toast('Добро пожаловать в TEN');
+  if(!email) return aerr('Укажите email для входа');
+  if(!pass||pass.length<6) return aerr('Пароль от 6 символов');
+  (async()=>{
+    try{
+      if(apiOn){
+        const u=await apiRegister({handle:d.handle,email,password:pass,displayName:d.name,phone:d.phone,emoji:state.emojiPick,role});
+        const local=apiUserToLocal(u);
+        const list=reg();
+        if(!list.some(x=>x.handle===local.handle)){
+          list.push({...local,passwordHash:h(pass),phone:d.phone||''}); saveReg(list);
+        }
+        loginSession({...local,passwordHash:h(pass)});
+      } else {
+        const err=register(d.name,d.handle,pass,state.emojiPick,role,d.phone,email);
+        if(err) return aerr(err);
+      }
+      state.regDraft={}; state.regStep=1; state.view='home';
+      if(apiOn) try{ await apiLoadFeed('forYou'); }catch(e){}
+      render(); toast('Добро пожаловать в TEN');
+    }catch(e){ aerr(e.message||'Ошибка регистрации'); }
+  })();
 }
 function doAuth(){
-  const err=login($('#ahandle')?.value,$('#apass')?.value);
-  if(err){aerr(err);return}
-  state.view='home'; render(); toast('С возвращением');
+  const ident=$('#ahandle')?.value; const pass=$('#apass')?.value;
+  (async()=>{
+    try{
+      if(apiOn){
+        const u=await apiLogin(ident,pass);
+        const local=apiUserToLocal(u);
+        // mirror locally
+        const list=reg();
+        if(!list.some(x=>x.handle===local.handle)){
+          list.push({...local,passwordHash:h(pass)}); saveReg(list);
+        }
+        loginSession({...local,passwordHash:h(pass)});
+        try{ await apiLoadFeed('forYou'); }catch(e){}
+      } else {
+        const err=login(ident,pass);
+        if(err){aerr(err);return}
+      }
+      state.view='home'; render(); toast('С возвращением');
+    }catch(e){ aerr(e.message||'Ошибка входа'); }
+  })();
 }
 
 function viewHome(){
@@ -825,6 +945,12 @@ function viewChat(){
 function sendMsg(){
   const inp=$('#cinput'); if(!inp)return; const t=inp.value.trim(); if(!t)return;
   const c=chats.find(x=>x.id===state.activeChat); if(!c)return;
+  if(apiOn&&apiToken){
+    apiSendMessage(c.id,t).then(r=>{
+      c.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
+    }).catch(e=>toast(e.message||'Не отправлено'));
+    return;
+  }
   c.messages.push({from:'me',text:t,time:Date.now()}); saveAll(); render();
 }
 
@@ -1012,6 +1138,13 @@ function cycleRole(){
   saveAll(); render(); toast(USERS.me.role==='blogger'?'Роль: блогер — доступна аналитика':'Роль: пользователь');
 }
 function togLike(id,e){e?.stopPropagation();const p=posts.find(x=>String(x.id)===String(id));if(!p)return;
+  if(apiOn&&apiToken){
+    apiLike(p.id).then(r=>{
+      if(r.liked){state.liked.add(p.id);p.likes=r.likes}else{state.liked.delete(p.id);p.likes=r.likes}
+      saveAll();render();
+    }).catch(()=>toast('Не удалось лайкнуть'));
+    return;
+  }
   if(state.liked.has(p.id)){state.liked.delete(p.id);p.likes=Math.max(0,(p.likes||0)-1)}
   else{state.liked.add(p.id);p.likes=(p.likes||0)+1}
   saveAll();render()}
@@ -1034,6 +1167,19 @@ function shareP(id){
 }
 function copy(u){navigator.clipboard?.writeText(u).then(()=>toast('Ссылка скопирована'))||toast(u)}
 function startChat(handle){
+  if(apiOn&&apiToken){
+    apiOpenConversation(handle).then(async d=>{
+      let c=chats.find(x=>x.id===d.id || x.user===handle);
+      if(!c){ c={id:d.id,user:handle,messages:[]}; chats.unshift(c) }
+      else { c.id=d.id; c.user=handle }
+      try{
+        const m=await apiMessages(d.id);
+        c.messages=(m.messages||[]).map(x=>({from:x.fromMe?'me':'them',text:x.text,time:x.createdAt}));
+      }catch{}
+      state.view='messages'; state.activeChat=c.id; saveAll(); render();
+    }).catch(e=>toast(e.message||'Не удалось открыть чат'));
+    return;
+  }
   let c=chats.find(x=>x.user===handle);
   if(!c){ c={id:Date.now(),user:handle,messages:[]}; chats.unshift(c) }
   state.view='messages'; state.activeChat=c.id; saveAll(); render();
@@ -1088,6 +1234,14 @@ function sendCmt(id){
   const inp=$('#cmt'); if(!inp)return; const t=inp.value.trim(); if(!t)return;
   const p=posts.find(x=>String(x.id)===String(id)); if(!p)return;
   if(!p.comments)p.comments=[];
+  if(apiOn&&apiToken){
+    apiComment(p.id,t).then(r=>{
+      const cm=r.comment;
+      p.comments.push({user:cm.author||'me',name:cm.name,handle:cm.author,text:cm.text,time:0});
+      saveAll(); openThread(id); toast('Комментарий добавлен');
+    }).catch(e=>toast(e.message||'Ошибка'));
+    return;
+  }
   p.comments.push({user:'me',name:USERS.me.name,handle:USERS.me.handle,text:t,time:0});
   saveAll(); openThread(id); toast('Комментарий добавлен');
 }
@@ -1179,13 +1333,31 @@ window.__t0=Date.now();
 document.documentElement.setAttribute('data-theme',state.theme);
 seedCompany();
 loadAll();
-// ensure company post exists once
 if(!posts.length){
-  posts=[{id:1,author:'ten',text:'Добро пожаловать в TEN.\n\nМы запускаем пространство, где голос важнее шума: короткие посты, живые комментарии и рекомендации, которые реально помогают находить своё.\n\n#TEN #старт',image:null,time:8,likes:0,reposts:0,comments:[],createdAt:Date.now()-1e6}];
+  posts=[{id:1,author:'ten',text:'Добро пожаловать в TEN.\n\nКороткие посты. Живые обсуждения.\n\n#TEN #старт',image:null,time:8,likes:0,reposts:0,comments:[],createdAt:Date.now()-1e6}];
 }
 restore();
-render();
-setTimeout(()=>$('#boot').classList.add('go'),900);
+(async()=>{
+  await detectApi();
+  if(apiOn){
+    console.log('TEN API online');
+    if(apiToken){
+      try{
+        const me=await api('/api/me');
+        const local=apiUserToLocal(me.user);
+        loginSession({...local,passwordHash:'api'});
+        await apiLoadFeed('forYou');
+        // load conversations list
+        try{
+          const cv=await apiConversations();
+          chats=(cv.conversations||[]).map(x=>({id:x.id,user:x.peer.handle,messages:x.lastMessage?[{from:x.fromMe?'me':'them',text:x.lastMessage,time:x.lastAt}]:[]}));
+        }catch{}
+      }catch{ apiToken=''; localStorage.removeItem('ten_api_token'); }
+    }
+  }
+  render();
+  setTimeout(()=>$('#boot')?.classList.add('go'),600);
+})();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeComposer();closeThread();$('#edit').classList.remove('on');$('#ops').classList.remove('on')}});
 window.addEventListener('resize',()=>{if(state.session)renderMob()});
 </script>
