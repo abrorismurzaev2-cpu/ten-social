@@ -698,7 +698,7 @@ body{font-family:var(--font);background:var(--bg)}
 
 /* ========== MAX-style shell (donor screens) ========== */
 :root{
-  --max-purple:#8b5cf6;
+  --max-purple:#f5c542;
   --max-row:#1a1a1f;
   --max-elev:#222228;
   --max-chip:#2a2a32;
@@ -845,10 +845,147 @@ body{font-family:var(--font);background:var(--bg)}
   .top{display:none!important}
 }
 
+
+/* ========== Star splash + polish ========== */
+#ten-splash{
+  position:fixed;inset:0;z-index:9999;background:#000;display:grid;place-items:center;
+  transition:opacity .6s ease, visibility .6s;
+}
+#ten-splash.hide{opacity:0;visibility:hidden;pointer-events:none}
+#ten-splash canvas{position:absolute;inset:0;width:100%;height:100%}
+#ten-splash .splash-inner{position:relative;z-index:1;text-align:center}
+#ten-splash .splash-logo{
+  font-size:48px;font-weight:900;letter-spacing:-2px;color:#fff;
+  animation:splashPulse 1.6s ease-in-out infinite;
+  text-shadow:0 0 40px rgba(255,220,50,.35),0 0 80px rgba(255,255,255,.15);
+}
+#ten-splash .splash-sub{color:rgba(255,255,255,.45);font-size:13px;margin-top:10px;letter-spacing:.2em;text-transform:uppercase}
+@keyframes splashPulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.06);opacity:.85}}
+
+/* Color system: black / white / yellow only for accents */
+:root{
+  --acc:#f5c542 !important;
+  --acc-soft:rgba(245,197,66,.15);
+  --glass:rgba(255,255,255,.08);
+  --glass-b:rgba(255,255,255,.14);
+}
+.btn-glass,.max-prof-actions button,.icon-btn,.chat-tools button,.max-tabs button,.max-tabs-bar button:not(.on){
+  background:var(--glass)!important;
+  border:1px solid var(--glass-b)!important;
+  border-radius:999px!important;
+  backdrop-filter:blur(14px) saturate(140%);
+  -webkit-backdrop-filter:blur(14px) saturate(140%);
+  color:#fff!important;
+  transition:transform .25s cubic-bezier(.2,1.2,.3,1), background .2s, box-shadow .25s;
+}
+.btn-glass:active,.max-prof-actions button:active,.icon-btn:active{
+  transform:scale(.94);
+}
+.max-tabs-bar button.on,.max-tabs button.on{
+  background:#fff!important;color:#000!important;border-color:#fff!important;
+}
+.mob button.on{color:#f5c542!important}
+.mob button.on svg{fill:#f5c542!important}
+.nav-btn.on{color:#f5c542}
+.nav-btn.on svg{fill:#f5c542}
+
+/* Animated icon hover */
+.mob button svg,.nav-btn svg,.icon-btn svg,.chat-tools button svg,.max-fab svg{
+  transition:transform .35s cubic-bezier(.2,1.4,.3,1), fill .2s;
+}
+.mob button:active svg,.nav-btn:hover svg,.icon-btn:hover svg{transform:scale(1.15) rotate(-6deg)}
+.max-fab{background:rgba(255,255,255,.92)!important;color:#000!important;border-radius:50%!important;
+  animation:fabIn .5s cubic-bezier(.2,1.2,.3,1)}
+@keyframes fabIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+
+/* Responsive fix */
+html,body{overflow-x:hidden;max-width:100vw}
+.layout{width:100%;max-width:100vw;box-sizing:border-box}
+.main{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow-x:hidden}
+.max-prof,.max-set-hd,.chat-view{max-width:100%;overflow-x:hidden}
+.max-prof-actions{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:8px!important}
+.max-prof-actions button{font-size:11px!important;padding:12px 4px!important;word-break:break-word}
+.max-chat-row,.max-set-row{max-width:100%;box-sizing:border-box}
+.chat-in{flex-wrap:nowrap;gap:6px;padding:8px;box-sizing:border-box}
+.chat-in input{min-width:0;flex:1}
+.chat-tools{display:flex;gap:4px;flex-shrink:0}
+.chat-tools button{width:40px;height:40px;padding:0;display:grid;place-items:center;border-radius:50%!important}
+@media(max-width:899px){
+  .side,.rail{display:none!important}
+  .layout{display:block!important;grid-template-columns:1fr!important}
+  .main{padding:0!important;border:0!important;max-width:100%!important}
+  .top{display:none!important}
+  .mob{display:flex!important}
+}
+@media(min-width:900px){
+  .mob{display:none!important}
+  .layout{display:grid!important;grid-template-columns:72px 1fr minmax(0,320px);max-width:1280px;margin:0 auto}
+}
+
+/* UI micro animations */
+.max-chat-row,.max-set-row,.post{animation:rowIn .35s cubic-bezier(.2,1.1,.3,1) both}
+@keyframes rowIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.chat-bubble,.bubble{animation:bubIn .3s cubic-bezier(.2,1.3,.3,1) both}
+@keyframes bubIn{from{opacity:0;transform:scale(.85) translateY(8px)}to{opacity:1;transform:none}}
+
+/* Video circle (Telegram-style) */
+.vnote{
+  width:180px;height:180px;border-radius:50%;overflow:hidden;position:relative;
+  border:3px solid #f5c542;box-shadow:0 0 24px rgba(245,197,66,.35);
+  background:#111;margin:4px 0;
+}
+.vnote video{width:100%;height:100%;object-fit:cover}
+.vnote .play-ring{
+  position:absolute;inset:0;display:grid;place-items:center;
+  background:rgba(0,0,0,.25);pointer-events:none;
+}
+.circle-rec-ui{
+  position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.92);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+}
+.circle-rec-ui .preview{
+  width:min(72vw,280px);height:min(72vw,280px);border-radius:50%;overflow:hidden;
+  border:4px solid #f5c542;box-shadow:0 0 40px rgba(245,197,66,.4);background:#000;
+}
+.circle-rec-ui video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.circle-rec-ui .rec-btn{
+  width:72px;height:72px;border-radius:50%;border:4px solid #fff;background:#e11d2e;
+  box-shadow:0 0 0 0 rgba(225,29,46,.5);animation:recPulse 1.2s infinite;
+}
+.circle-rec-ui .rec-btn.on{background:#f5c542;animation:none}
+@keyframes recPulse{0%{box-shadow:0 0 0 0 rgba(225,29,46,.5)}70%{box-shadow:0 0 0 18px transparent}100%{box-shadow:0 0 0 0 transparent}}
+.circle-rec-ui .hint{color:rgba(255,255,255,.6);font-size:13px}
+.circle-rec-ui .close-x{
+  position:absolute;top:16px;right:16px;width:44px;height:44px;border-radius:50%;
+  border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);color:#fff;font-size:20px;
+}
+
+/* User search panel */
+.user-search-panel{padding:12px}
+.user-search-panel input{
+  width:100%;background:var(--elev);border:1px solid var(--line);border-radius:999px;
+  padding:12px 16px;color:var(--text);font-size:15px;outline:none;box-sizing:border-box;
+}
+.user-search-panel input:focus{border-color:#f5c542}
+.user-hit{
+  display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;cursor:pointer;
+  transition:background .2s;
+}
+.user-hit:active{background:rgba(255,255,255,.06)}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
+
+<div id="ten-splash">
+  <canvas id="star-canvas"></canvas>
+  <div class="splash-inner">
+    <div class="splash-logo">TEN</div>
+    <div class="splash-sub">loading</div>
+  </div>
+</div>
+
 <div id="boot"><div style="text-align:center"><div class="boot-mark">TEN</div><div class="boot-bar"><i></i></div></div></div>
 <div class="app" id="app">
   <aside class="side" id="side"></aside>
@@ -1095,17 +1232,21 @@ async function sbOpenConversation(handle){
 }
 async function sbLoadMessages(convId){
   const { data, error } = await sb.from('messages')
-    .select('id,text,created_at,sender_id')
+    .select('id,text,created_at,sender_id,type,file_url')
     .eq('conversation_id', convId)
     .order('created_at', { ascending:true })
     .limit(200);
   if(error) throw error;
   return (data||[]).map(m=>({ id:m.id, from:m.sender_id===sbUser.id?'me':'them', text:m.text, time:m.created_at }));
 }
-async function sbSendMessage(convId, text){
+async function sbSendMessage(convId, text, meta){
+  meta = meta || {};
+
   const { data, error } = await sb.from('messages').insert({
-    conversation_id: convId, sender_id: sbUser.id, text
-  }).select('id,text,created_at').single();
+    conversation_id: convId, sender_id: sbUser.id, text,
+    type: (meta && meta.type) || 'text',
+    file_url: (meta && meta.file_url) || null
+  }).select('id,text,created_at,type,file_url').single();
   if(error) throw error;
   await sb.from('conversations').update({ updated_at: new Date().toISOString() }).eq('id', convId);
   return data;
@@ -1671,37 +1812,45 @@ function viewNotifs(){
 }
 
 
+
 function viewMessages(){
   const q=(state.msgQuery||'').toLowerCase();
   let list=chats.slice();
-  if(q) list=list.filter(ch=>((ch.user||'')+(userOf(ch.user).name||'')).toLowerCase().includes(q));
+  if(q && !state.userSearchOpen) list=list.filter(ch=>((ch.user||'')+(userOf(ch.user).name||'')).toLowerCase().includes(q));
+  const hits=state.userHits||[];
   return `<div class="max-chats-hd">
     <div class="logo">TEN</div>
-    <button class="icon-btn" onclick="document.getElementById('msgq')?.focus()"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1014 15.5l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg></button>
-    <button class="icon-btn" onclick="toast('Защита')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4z"/></svg></button>
+    <button class="icon-btn btn-glass" onclick="openUserSearch()" title="Поиск людей"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">${I.search}</svg></button>
+    <button class="icon-btn btn-glass" onclick="toast('Защита чатов')"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 1L3 5v6c0 5.5 3.8 10.7 9 12 5.2-1.3 9-6.5 9-12V5l-9-4z"/></svg></button>
   </div>
   <div class="max-tabs-bar">
     <button class="on">Все чаты</button>
-    <button onclick="toast('Скоро')">Каналы</button>
-    <button onclick="toast('Скоро')">Группы</button>
+    <button type="button" onclick="openUserSearch()">Найти</button>
+    <button type="button" onclick="toast('Каналы скоро')">Каналы</button>
   </div>
-  <div style="padding:0 12px 8px">
-    <input id="msgq" placeholder="Поиск" value="${esc(state.msgQuery||'')}" oninput="state.msgQuery=this.value;render()"
-      style="width:100%;background:var(--elev);border:0;border-radius:12px;padding:10px 14px;color:var(--text);font-size:14px;outline:none">
-  </div>
-  ${list.length?list.map((ch,i)=>{
+  ${state.userSearchOpen?`<div class="user-search-panel">
+    <input id="userSearchInp" placeholder="Поиск по @username или имени" value="${esc(state.msgQuery||'')}"
+      oninput="onUserSearchInput(this.value)">
+    <div style="margin-top:8px">
+      ${(hits.length?hits:[]).map(u=>`<div class="user-hit" onclick="state.userSearchOpen=false;startChat('${u.handle}')">
+        ${av(u)}<div style="min-width:0"><b>${esc(u.name||u.handle)}</b><div style="color:var(--muted);font-size:12px">@${esc(u.handle)}</div></div>
+      </div>`).join('')||(q?`<div class="empty" style="padding:20px">Никого не найдено</div>`:`<div style="padding:12px;color:var(--muted);font-size:13px">Введите username</div>`)}
+    </div>
+    <button class="btn-glass" style="margin-top:8px;padding:10px 16px;width:100%" onclick="state.userSearchOpen=false;state.userHits=[];render()">Закрыть поиск</button>
+  </div>`:''}
+  ${!state.userSearchOpen?list.map((ch,i)=>{
     const u=userOf(ch.user); const last=(ch.messages&&ch.messages[ch.messages.length-1])||{};
-    const preview=last.type==='audio'?'🎤 Голосовое':last.type==='image'?'🖼 Фото':last.type==='file'?'📎 Файл':(last.text||'Нет сообщений');
+    const preview=last.type==='video_note'||last.type==='circle'?'🔵 Кружок':last.type==='audio'?'🎤 Голосовое':last.type==='image'?'🖼 Фото':last.type==='file'?'📎 Файл':(last.text||'Нет сообщений');
     const unread = ch.unread||0;
-    return `<div class="max-chat-row" onclick="state.activeChat='${ch.id}';render()">
+    return `<div class="max-chat-row" onclick="ch.unread=0;state.activeChat='${ch.id}';render()">
       <div class="av-wrap">${av(u)}</div>
       <div class="meta">
-        <div class="row1"><b>${esc(u.name||ch.user)}</b><span class="time">${last.ts?new Date(last.ts).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):''}</span></div>
+        <div class="row1"><b>${esc(u.name||ch.user)}</b><span class="time">${last.time?new Date(last.time).toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):''}</span></div>
         <div class="prev" style="display:flex;align-items:center">${esc(String(preview).slice(0,60))}${unread?`<span class="max-badge">${unread}</span>`:''}</div>
       </div>
     </div>`;
-  }).join(''):`<div class="empty" style="padding:48px 16px"><b>Нет чатов</b>Напишите из профиля пользователя</div>`}
-  <button class="max-fab" onclick="toast('Новый чат: откройте профиль')"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg></button>`;
+  }).join('')||`<div class="empty" style="padding:48px 16px"><b>Нет чатов</b>Нажмите «Найти» и введите @username</div>`:''}
+  <button class="max-fab" onclick="openUserSearch()"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg></button>`;
 }
 
 function viewMessagesSplit(){
@@ -1758,23 +1907,161 @@ function viewMessagesSplit(){
   return listHtml+chatHtml;
 }
 
+
+/* ---- realtime messages + user search + video notes ---- */
+let _msgChannel=null;
+function sbSubscribeMessages(convId){
+  if(!sbOn||!sb||!convId) return;
+  try{ if(_msgChannel) sb.removeChannel(_msgChannel); }catch(e){}
+  _msgChannel = sb.channel('msg-'+convId)
+    .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages',filter:'conversation_id=eq.'+convId},payload=>{
+      const row=payload.new; if(!row) return;
+      const ch=chats.find(x=>String(x.id)===String(convId)); if(!ch) return;
+      const mine = sbUser && row.sender_id===sbUser.id;
+      const msg={
+        from: mine?'me':'them',
+        text: row.text||'',
+        time: row.created_at?Date.parse(row.created_at):Date.now(),
+        type: row.type||'text',
+        url: row.file_url||row.url||null
+      };
+      ch.messages=ch.messages||[];
+      // avoid dup if we already pushed optimistically
+      const last=ch.messages[ch.messages.length-1];
+      if(last && last.text===msg.text && Math.abs((last.time||0)-msg.time)<3000 && last.from===msg.from) return;
+      ch.messages.push(msg);
+      if(state.view==='messages' && String(state.activeChat)===String(convId)) render();
+      else { ch.unread=(ch.unread||0)+1; if(state.view==='messages') render(); }
+    })
+    .subscribe();
+}
+
+async function searchUsersByHandle(q){
+  q=(q||'').replace(/^@/,'').trim().toLowerCase();
+  if(!q) return [];
+  const local=Object.values(USERS||{}).filter(u=>u && u.handle && u.handle!=='me' &&
+    (u.handle.toLowerCase().includes(q)||(u.name||'').toLowerCase().includes(q)));
+  if(!sbOn||!sb) return local.slice(0,20);
+  try{
+    const {data,error}=await sb.from('profiles').select('id,handle,name,avatar,emoji,verified,bio')
+      .or(`handle.ilike.%${q}%,name.ilike.%${q}%`).limit(20);
+    if(error) throw error;
+    (data||[]).forEach(p=>{
+      if(p.handle) USERS[p.handle]={...(USERS[p.handle]||{}),handle:p.handle,name:p.name||p.handle,avatar:p.avatar,emoji:p.emoji||'👤',verified:!!p.verified,bio:p.bio||'',followers:0,following:0};
+    });
+    return (data||[]).map(p=>USERS[p.handle]).filter(Boolean);
+  }catch(e){ console.warn(e); return local.slice(0,20); }
+}
+
+function openUserSearch(){
+  state.msgQuery='';
+  state.userSearchOpen=true;
+  render();
+  setTimeout(()=>document.getElementById('userSearchInp')?.focus(),80);
+}
+
+async function onUserSearchInput(val){
+  state.msgQuery=val;
+  state.userHits = await searchUsersByHandle(val);
+  render();
+  setTimeout(()=>{const i=document.getElementById('userSearchInp');if(i){i.focus();i.value=val;i.setSelectionRange(val.length,val.length)}},30);
+}
+
+function renderBubble(m){
+  const mine=m.from==='me';
+  const side=mine?'me':'them';
+  if(m.type==='video_note'||m.type==='circle'){
+    return `<div class="bubble ${side}"><div class="vnote"><video src="${m.url||''}" playsinline loop muted onclick="this.muted=!this.muted;this.paused?this.play():this.pause()"></video>
+      <div class="play-ring"><svg width="36" height="36" viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg></div></div></div>`;
+  }
+  if(m.type==='image'&&m.url) return `<div class="bubble ${side}"><img src="${m.url}" style="max-width:220px;border-radius:14px" alt=""></div>`;
+  if(m.type==='audio'&&m.url) return `<div class="bubble ${side}"><audio controls src="${m.url}" style="max-width:220px"></audio></div>`;
+  if(m.type==='file'&&m.url) return `<div class="bubble ${side}"><a href="${m.url}" target="_blank" rel="noopener" style="color:inherit">📎 Файл</a></div>`;
+  return `<div class="bubble ${side}">${esc(m.text||'')}</div>`;
+}
+
+let _circleStream=null,_circleRec=null,_circleChunks=[];
+async function openCircleRecorder(){
+  const ch=chats.find(x=>x.id===state.activeChat); if(!ch){toast('Откройте чат');return}
+  try{
+    _circleStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:480,height:480},audio:true});
+  }catch(e){toast('Нет доступа к камере');return}
+  const wrap=document.createElement('div'); wrap.className='circle-rec-ui'; wrap.id='circleUI';
+  wrap.innerHTML=`<button class="close-x" onclick="closeCircleRecorder()">✕</button>
+    <div class="preview"><video id="circlePrev" autoplay muted playsinline></video></div>
+    <div class="hint">Удерживайте до 60 сек · круглое видео</div>
+    <button class="rec-btn" id="circleRecBtn"></button>`;
+  document.body.appendChild(wrap);
+  const v=document.getElementById('circlePrev'); v.srcObject=_circleStream;
+  const btn=document.getElementById('circleRecBtn');
+  let recording=false, timer;
+  btn.onpointerdown=async ()=>{
+    if(recording) return;
+    recording=true; btn.classList.add('on'); _circleChunks=[];
+    const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9,opus')?'video/webm;codecs=vp9,opus':
+                 MediaRecorder.isTypeSupported('video/webm')?'video/webm':'video/mp4';
+    _circleRec=new MediaRecorder(_circleStream,{mimeType:mime,videoBitsPerSecond:1200000});
+    _circleRec.ondataavailable=e=>{if(e.data.size)_circleChunks.push(e.data)};
+    _circleRec.onstop=()=>finishCircleNote(ch);
+    _circleRec.start(100);
+    timer=setTimeout(()=>{if(recording)btn.onpointerup()},60000);
+  };
+  btn.onpointerup=btn.onpointerleave=()=>{
+    if(!recording) return;
+    recording=false; btn.classList.remove('on'); clearTimeout(timer);
+    try{_circleRec&&_circleRec.state!=='inactive'&&_circleRec.stop()}catch(e){}
+  };
+}
+function closeCircleRecorder(){
+  try{_circleRec&&_circleRec.state!=='inactive'&&_circleRec.stop()}catch(e){}
+  if(_circleStream){_circleStream.getTracks().forEach(t=>t.stop());_circleStream=null}
+  document.getElementById('circleUI')?.remove();
+}
+async function finishCircleNote(ch){
+  closeCircleRecorder();
+  if(!_circleChunks.length){toast('Пустая запись');return}
+  const blob=new Blob(_circleChunks,{type:_circleChunks[0].type||'video/webm'});
+  const url=URL.createObjectURL(blob);
+  let cloud=url;
+  if(sbOn&&sbUser&&typeof sbUploadDataUrl==='function'){
+    try{
+      const reader=new FileReader();
+      const dataUrl=await new Promise(res=>{reader.onload=()=>res(reader.result);reader.readAsDataURL(blob)});
+      cloud=await sbUploadDataUrl(dataUrl,'video_notes')||url;
+    }catch(e){console.warn(e)}
+  }
+  const msg={from:'me',text:'',time:Date.now(),type:'video_note',url:cloud};
+  if(sbOn&&sbUser){
+    try{ await sbSendMessage(ch.id,'🎥', {type:'video_note', file_url:cloud}); }catch(e){console.warn(e)}
+  }
+  pushChatMsg(ch,msg);
+  toast('Кружок отправлен');
+}
+
+// patch sbSendMessage to accept meta
+const _sbSendMessageOrig = typeof sbSendMessage==='function' ? sbSendMessage : null;
+
+
 function viewChat(){
   const ch=chats.find(x=>x.id===state.activeChat); if(!ch) return viewMessages();
   const u=userOf(ch.user);
+  try{ sbSubscribeMessages(ch.id); }catch(e){}
   setTimeout(()=>{const el=$('#cmsgs');if(el)el.scrollTop=el.scrollHeight},50);
   return `<div class="chat chat-view"><div class="chat-hd">
-    <button class="icon" onclick="state.activeChat=null;render()"><svg viewBox="0 0 24 24">${I.back}</svg></button>
-    ${av(u)}<div><b>${esc(u.name)}</b><div style="color:var(--muted);font-size:12px">@${esc(u.handle)}</div></div></div>
-    <div class="chat-msgs" id="cmsgs">${(ch.messages||[]).map(renderBubble).join('')||'<div class="empty" style="padding:40px"><b>Начните диалог</b>Текст, фото, файл или голосовое</div>'}</div>
+    <button class="icon btn-glass" onclick="state.activeChat=null;render()"><svg viewBox="0 0 24 24">${I.back}</svg></button>
+    ${av(u)}<div style="flex:1;min-width:0" onclick="goProfile('${u.handle}')"><b>${esc(u.name)}</b><div style="color:var(--muted);font-size:12px">@${esc(u.handle)}</div></div></div>
+    <div class="chat-msgs" id="cmsgs">${(ch.messages||[]).map(renderBubble).join('')||'<div class="empty" style="padding:40px"><b>Начните диалог</b>Текст, фото, кружок или голосовое</div>'}</div>
     <div class="chat-in">
       <div class="chat-tools">
-        <button type="button" title="Файл" onclick="chatAttachFile()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.attach||I.plus}</svg></button>
-        <button type="button" title="Голосовое" id="recBtn" onclick="chatToggleRec()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.mic||I.plus}</svg></button>
+        <button type="button" class="btn-glass" title="Файл" onclick="chatAttachFile()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.attach||I.plus}</svg></button>
+        <button type="button" class="btn-glass" title="Кружок" onclick="openCircleRecorder()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg></button>
+        <button type="button" class="btn-glass" title="Голосовое" id="recBtn" onclick="chatToggleRec()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.mic||I.plus}</svg></button>
       </div>
       <input id="cinput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
-      <button class="icon" onclick="sendMsg()"><svg viewBox="0 0 24 24">${I.send}</svg></button>
+      <button class="icon btn-glass" onclick="sendMsg()"><svg viewBox="0 0 24 24">${I.send}</svg></button>
     </div></div>`;
 }
+
 function pushChatMsg(ch, msg){
   ch.messages=ch.messages||[]; ch.messages.push(msg); saveAll(); render();
   setTimeout(()=>{const el=$('#cmsgs');if(el)el.scrollTop=el.scrollHeight},40);
@@ -2058,7 +2345,8 @@ function opsVerify(handle){
   saveAll(); render(); toast(u.verified?'Галочка выдана':'Галочка снята');
 }
 
-function render(){
+function render(){ try{ if(window.__hideSplash && state.session) window.__hideSplash(); }catch(e){}
+
   const main=$('#main'), side=$('#side'), rail=$('#rail'), mob=$('#mob');
   if(!state.session){
     side.innerHTML=''; rail.innerHTML=''; mob.classList.add('hide');
@@ -2190,7 +2478,7 @@ function startChat(handle){
       if(!ch){ ch={id,user:handle,messages:[]}; chats.unshift(ch) }
       else { ch.id=id; ch.user=handle }
       try{ ch.messages = await sbLoadMessages(id); }catch(e){console.warn(e)}
-      state.view='messages'; state.activeChat=ch.id; saveAll(); render();
+      state.view='messages'; state.activeChat=ch.id; try{sbSubscribeMessages(ch.id)}catch(e){} saveAll(); render();
     }).catch(e=>toast(e.message||'Не удалось открыть чат'));
     return;
   }
@@ -2467,5 +2755,42 @@ window.addEventListener('resize',()=>{if(state.session)renderMob()});
   <div class="field"><label>Пароль</label><input id="ops-p" type="password" autocomplete="off"></div>
   <div style="padding:12px 16px 20px"><button class="cta" onclick="submitOps()">Войти</button></div>
 </div></div>
+
+<script>
+(function(){
+  const canvas=document.getElementById('star-canvas');
+  const splash=document.getElementById('ten-splash');
+  if(!canvas||!splash) return;
+  const ctx=canvas.getContext('2d');
+  let w,h,stars=[];
+  function resize(){w=canvas.width=innerWidth;h=canvas.height=innerHeight;
+    stars=Array.from({length:Math.min(160,Math.floor(w*h/6000))},()=>({
+      x:Math.random()*w,y:Math.random()*h,z:Math.random()*1.5+.3,
+      r:Math.random()*1.4+.2,s:Math.random()*0.4+0.1
+    }));
+  }
+  resize(); addEventListener('resize',resize);
+  let raf;
+  function draw(){
+    ctx.fillStyle='#000'; ctx.fillRect(0,0,w,h);
+    for(const s of stars){
+      s.y+=s.s; if(s.y>h){s.y=0;s.x=Math.random()*w}
+      const g=ctx.createRadialGradient(s.x,s.y,0,s.x,s.y,s.r*2);
+      g.addColorStop(0,`rgba(255,240,180,${0.5+s.z*0.3})`);
+      g.addColorStop(1,'transparent');
+      ctx.fillStyle=g; ctx.beginPath(); ctx.arc(s.x,s.y,s.r*s.z,0,Math.PI*2); ctx.fill();
+    }
+    raf=requestAnimationFrame(draw);
+  }
+  draw();
+  window.__hideSplash=function(){
+    splash.classList.add('hide');
+    setTimeout(()=>{cancelAnimationFrame(raf);splash.remove()},700);
+  };
+  // auto hide after app ready or 1.8s
+  setTimeout(()=>window.__hideSplash&&window.__hideSplash(),1800);
+})();
+</script>
+
 </body>
 </html>
