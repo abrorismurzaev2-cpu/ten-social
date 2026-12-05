@@ -14,8 +14,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Set up JDK 17
-        uses: actions/setup-java@v4
+      - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
@@ -23,16 +22,23 @@ jobs:
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
 
-      - name: Grant execute and build
+      - name: Build APK
         working-directory: android-webview
         run: |
-          gradle wrapper --gradle-version 8.2.1
-          chmod +x gradlew
+          # Install gradle
+          curl -fsSL https://services.gradle.org/distributions/gradle-8.4-bin.zip -o /tmp/g.zip
+          sudo unzip -q /tmp/g.zip -d /opt
+          export PATH=/opt/gradle-8.4/bin:$PATH
+
+          # Android SDK path
           echo "sdk.dir=$ANDROID_HOME" > local.properties
+
+          # Create wrapper & build
+          gradle wrapper --gradle-version 8.4
           ./gradlew :app:assembleDebug --no-daemon --stacktrace
 
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v4
         with:
           name: TEN-apk
-          path: android-webview/app/build/outputs/apk/debug/*.apk
+          path: |
+            android-webview/app/build/outputs/apk/**/*.apk
