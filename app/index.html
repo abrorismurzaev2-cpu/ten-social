@@ -59,15 +59,27 @@ a{color:var(--text);text-decoration:none}
 .user-chip .handle{color:var(--text-2);font-size:13px}
 
 /* Avatar + aura */
-.avatar-wrap{position:relative;flex-shrink:0;display:inline-flex}
 .avatar{width:40px;height:40px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:700;font-size:15px;background:#333;user-select:none;position:relative;z-index:1}
 .avatar.sm{width:32px;height:32px;font-size:13px}
 .avatar.lg{width:72px;height:72px;font-size:28px;font-weight:800}
 .avatar.xl{width:120px;height:120px;font-size:48px;font-weight:900;border:4px solid var(--bg)}
-.aura{position:absolute;inset:-4px;border-radius:50%;z-index:0;pointer-events:none;opacity:0;transition:opacity .3s}
-.aura.on{opacity:1;animation:aura-spin 4s linear infinite;background:conic-gradient(from 0deg,var(--aura-color,#fff),transparent,var(--aura-color,#fff),transparent,var(--aura-color,#fff))}
-.aura.on::after{content:'';position:absolute;inset:3px;border-radius:50%;background:var(--bg)}
+.avatar-wrap{position:relative;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center}
+.avatar-wrap.sm{width:32px;height:32px}
+.avatar-wrap.lg{width:72px;height:72px}
+.avatar-wrap.xl{width:120px;height:120px}
+.aura{
+  position:absolute;inset:-5px;border-radius:50%;z-index:0;pointer-events:none;
+  opacity:0;padding:3px;
+  background:conic-gradient(from 0deg,var(--aura-color,#fff),transparent 25%,var(--aura-color,#fff) 50%,transparent 75%,var(--aura-color,#fff));
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+  transition:opacity .3s;
+}
+.aura.on{opacity:1;animation:aura-spin 3s linear infinite}
+.avatar-wrap.xl .aura{inset:-8px;padding:4px}
+.avatar-wrap.sm .aura{inset:-3px;padding:2px}
 @keyframes aura-spin{to{transform:rotate(360deg)}}
+.avatar.has-img{background-size:cover!important;background-position:center!important;color:transparent!important;font-size:0!important}
 .verified-badge{width:16px;height:16px;fill:var(--text);flex-shrink:0;vertical-align:middle}
 
 .main-header{position:sticky;top:0;z-index:10;background:rgba(0,0,0,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--border)}
@@ -181,7 +193,18 @@ a{color:var(--text);text-decoration:none}
 .chat-send{background:var(--text);color:var(--bg);width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center}
 .chat-send svg{width:18px;height:18px;fill:currentColor}
 
-.profile-header{position:relative;height:180px;background:linear-gradient(135deg,#1a1a1a 0%,#333 50%,#111 100%)}
+.profile-header{position:relative;height:180px;background:linear-gradient(135deg,#1a1a1a 0%,#333 50%,#111 100%);background-size:cover;background-position:center;cursor:pointer}
+.profile-header .banner-edit{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);color:#fff;font-size:12px;font-weight:600;padding:6px 12px;border-radius:999px;opacity:0;transition:opacity .2s}
+.profile-header:hover .banner-edit{opacity:1}
+.avatar-edit-hint{position:absolute;bottom:0;right:0;z-index:2;width:28px;height:28px;border-radius:50%;background:var(--text);color:var(--bg);display:flex;align-items:center;justify-content:center;border:2px solid var(--bg);cursor:pointer}
+.avatar-edit-hint svg{width:14px;height:14px;fill:currentColor}
+.admin-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;padding:16px}
+.admin-card{background:var(--bg-elev);border:1px solid var(--border);border-radius:14px;padding:16px}
+.admin-card .n{font-size:28px;font-weight:800;letter-spacing:-1px}
+.admin-card .l{color:var(--text-2);font-size:12px;margin-top:4px}
+.admin-table{width:100%;border-collapse:collapse;font-size:13px}
+.admin-table th,.admin-table td{padding:10px 12px;border-bottom:1px solid var(--border);text-align:left}
+.admin-table th{color:var(--text-2);font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.5px}
 .profile-avatar-wrap{padding:0 16px;margin-top:-60px;display:flex;justify-content:space-between;align-items:flex-end;position:relative;z-index:1}
 .profile-edit-btn,.btn-outline{background:transparent;border:1px solid var(--border);color:var(--text);font-weight:700;padding:7px 16px;border-radius:var(--radius);font-size:13px;transition:background .15s}
 .profile-edit-btn:hover,.btn-outline:hover{background:var(--bg-hover)}
@@ -249,6 +272,11 @@ a{color:var(--text);text-decoration:none}
   .main{width:100%;border:none;padding-bottom:90px}
   .main.chat-mode{padding-bottom:0}
   .mobile-nav{display:flex}
+  .mobile-nav.hidden{display:none!important}
+  .chat-view{height:100dvh;max-height:100dvh}
+  .chat-input-bar{padding-bottom:max(12px,env(safe-area-inset-bottom));background:var(--bg);position:relative;z-index:20}
+  .chat-messages{padding-bottom:8px}
+  .avatar-wrap.xl{width:96px;height:96px}
   .modal{border-radius:0;max-height:100vh}
   .modal-overlay{padding-top:0;align-items:stretch}
   .toast-container{bottom:calc(90px + env(safe-area-inset-bottom))}
@@ -285,21 +313,20 @@ const AURA_COLORS = [
 ];
 
 let USERS = {
-  me: { name:'TEN User', handle:'ten_user', color:'#444', verified:false, premium:false, aura:'white', bio:'Строю будущее. Разработчик и мечтатель.', following:142, followers:386, location:'Москва', link:'ten.social' },
-  ten: { name:'TEN', handle:'ten', color:'#111', verified:true, premium:true, aura:'gold', bio:'Официальный аккаунт TEN.', following:12, followers:142300, location:'Интернет', link:'' },
-  anna: { name:'Анна Смирнова', handle:'annasm', color:'#555', verified:true, premium:true, aura:'rose', bio:'Дизайн и код. Пишу про интерфейсы.', following:230, followers:5420, location:'Санкт-Петербург', link:'' },
-  devops: { name:'DevOps Guru', handle:'devopsguru', color:'#333', verified:false, premium:false, aura:'white', bio:'Инфраструктура и мониторинг.', following:87, followers:2103, location:'', link:'' },
-  maria: { name:'Мария Козлова', handle:'maria_k', color:'#666', verified:false, premium:true, aura:'violet', bio:'Дизайнер интерфейсов.', following:512, followers:1874, location:'', link:'' },
-  ai: { name:'AI Daily', handle:'aidaily', color:'#2a2a2a', verified:true, premium:true, aura:'cyan', bio:'Дайджест новостей ИИ.', following:45, followers:28900, location:'', link:'' },
-  tech: { name:'Tech Insider', handle:'techinsider', color:'#3a3a3a', verified:true, premium:true, aura:'silver', bio:'Инсайды из мира технологий.', following:320, followers:47800, location:'', link:'' },
+  me: { name:'Вы', handle:'user', color:'#3a3a3a', verified:false, premium:false, aura:'white', bio:'', following:0, followers:0, location:'', link:'', avatar:'', banner:'' },
+  ten: { name:'TEN', handle:'ten', color:'#1a1a1a', verified:true, premium:true, aura:'gold', bio:'Официальный аккаунт.', following:4, followers:1284, location:'', link:'ten.social', avatar:'', banner:'' },
+  anna: { name:'Анна', handle:'anna', color:'#4a4a4a', verified:true, premium:true, aura:'rose', bio:'Дизайн и код.', following:18, followers:96, location:'', link:'', avatar:'', banner:'' },
+  devops: { name:'Кирилл', handle:'kirill', color:'#333', verified:false, premium:false, aura:'white', bio:'Инфраструктура.', following:12, followers:41, location:'', link:'', avatar:'', banner:'' },
+  maria: { name:'Мария', handle:'maria', color:'#555', verified:false, premium:true, aura:'violet', bio:'Интерфейсы.', following:22, followers:67, location:'', link:'', avatar:'', banner:'' },
+  ai: { name:'Новости ИИ', handle:'ai_news', color:'#2a2a2a', verified:true, premium:true, aura:'cyan', bio:'Короткие новости про ИИ.', following:8, followers:512, location:'', link:'', avatar:'', banner:'' },
+  tech: { name:'Техника', handle:'tech', color:'#3a3a3a', verified:true, premium:true, aura:'silver', bio:'Технологии без шума.', following:15, followers:389, location:'', link:'', avatar:'', banner:'' },
 };
 
 const TRENDS = [
-  { cat:'В тренде', name:'#TENLaunch', count:'42,1 тыс.' },
-  { cat:'Россия', name:'#нейросети', count:'18,7 тыс.' },
-  { cat:'Технологии', name:'#TypeScript', count:'9 231' },
-  { cat:'В тренде', name:'#WebDev', count:'7 845' },
-  { cat:'Мир', name:'#AI', count:'134 тыс.' },
+  { cat:'В тренде', name:'#TENLaunch', count:'128' },
+  { cat:'Тема', name:'#дизайн', count:'64' },
+  { cat:'Тема', name:'#код', count:'41' },
+  { cat:'Тема', name:'#стартап', count:'29' },
 ];
 
 let state = {
@@ -331,32 +358,32 @@ let state = {
 };
 
 let posts = [
-  { id:1, author:'ten', text:'Добро пожаловать в TEN.\n\nКороткие посты. Живые обсуждения. Прозрачные правила.\n\n#TENLaunch', time:5, likes:1240, reposts:342, replies:89 },
-  { id:2, author:'anna', text:'Веду дневник разработки TEN здесь. Стек: Go + PostgreSQL + Redis. Гибридный fan-out с первого дня. #TENLaunch', time:18, likes:421, reposts:87, replies:23 },
-  { id:3, author:'devops', text:'Kubernetes, Kafka, Elasticsearch. Главное — мониторинг с первого дня. #WebDev', time:42, likes:156, reposts:34, replies:12 },
-  { id:4, author:'ai', text:'Обзор недели в AI:\n\n• Новые модели рекомендаций\n• Эмбеддинги вместо коллаборативной фильтрации\n• Мульти-таск ранжирование', time:65, likes:892, reposts:234, replies:45 },
-  { id:5, author:'tech', text:'Команды всё чаще отказываются от чистого push для лент. Гибридный (push + pull) — новый стандарт.', time:120, likes:234, reposts:56, replies:18 },
-  { id:6, author:'maria', text:'Какой стек вы бы выбрали для соцсети в 2026?\n\n#нейросети #WebDev', time:180, likes:67, reposts:12, replies:34 },
+  { id:1, author:'ten', text:'Добро пожаловать в TEN.\n\nКороткие посты. Живые обсуждения. Прозрачные правила.\n\n#TENLaunch', time:5, likes:24, reposts:6, replies:3 },
+  { id:2, author:'anna', text:'Собрала прототип интерфейса за вечер. Делюсь скринами позже. #дизайн', time:18, likes:18, reposts:4, replies:2 },
+  { id:3, author:'devops', text:'Кто что использует для логов в небольших проектах? #код', time:42, likes:11, reposts:2, replies:1 },
+  { id:4, author:'ai', text:'Обзор недели в AI:\n\n• Новые модели рекомендаций\n• Эмбеддинги вместо коллаборативной фильтрации\n• Мульти-таск ранжирование', time:65, likes:32, reposts:8, replies:5 },
+  { id:5, author:'tech', text:'Интересный подход к лентам у новых приложений — меньше шума, больше смысла.', time:120, likes:14, reposts:3, replies:2 },
+  { id:6, author:'maria', text:'Какой стек вы бы выбрали для соцсети в 2026?\n\n#нейросети #WebDev', time:180, likes:9, reposts:1, replies:4 },
 ];
 
 let notifications = [
-  { id:'n1', type:'like', users:['anna','devops'], text:'<b>Анна Смирнова</b> и <b>DevOps Guru</b> оценили ваш пост', post:'Начинаю вести дневник...', time:'2 мин' },
-  { id:'n2', type:'follow', users:['tech'], text:'<b>Tech Insider</b> подписался на вас', time:'15 мин' },
-  { id:'n3', type:'repost', users:['ai'], text:'<b>AI Daily</b> сделал репост', post:'Обзор недели в AI...', time:'1 ч' },
-  { id:'n4', type:'reply', users:['maria'], text:'<b>Мария Козлова</b> ответила', post:'Пятничный вопрос...', time:'2 ч' },
-  { id:'n5', type:'mention', users:['anna'], text:'<b>Анна Смирнова</b> упомянула вас', post:'@ten_user, посмотри это', time:'3 ч' },
+  { id:'n1', type:'like', users:['anna','devops'], text:'<b>Анна</b> и <b>Кирилл</b> оценили ваш пост', post:'Дневник разработки...', time:'2 мин' },
+  { id:'n2', type:'follow', users:['tech'], text:'<b>Техника</b> подписался на вас', time:'15 мин' },
+  { id:'n3', type:'repost', users:['ai'], text:'<b>Новости ИИ</b> сделал репост', post:'Обзор недели...', time:'1 ч' },
+  { id:'n4', type:'reply', users:['maria'], text:'<b>Мария</b> ответила на пост', post:'Вопрос про стек...', time:'2 ч' },
+  { id:'n5', type:'mention', users:['anna'], text:'<b>Анна</b> упомянула вас', post:'@user посмотри это', time:'3 ч' },
 ];
 
 const SPACES = [
-  { title:'Будущее соцсетей: TEN и другие', hosts:['ten','anna'], listeners:1247 },
-  { title:'Kubernetes в продакшене', hosts:['devops'], listeners:432 },
-  { title:'Дизайн интерфейсов 2026', hosts:['maria','anna'], listeners:876 },
+  { title:'Будущее соцсетей: TEN и другие', hosts:['ten','anna'], listeners:18 },
+  { title:'Kubernetes в продакшене', hosts:['devops'], listeners:7 },
+  { title:'Дизайн интерфейсов 2026', hosts:['maria','anna'], listeners:12 },
 ];
 
 /* ============ PERSIST ============ */
 function saveAll(){
   try{
-    localStorage.setItem('ten_v2', JSON.stringify({
+    localStorage.setItem('ten_v3', JSON.stringify({
       posts, notifications,
       usersMe: USERS.me,
       liked:[...state.liked], reposted:[...state.reposted], bookmarked:[...state.bookmarked],
@@ -367,7 +394,7 @@ function saveAll(){
 }
 function loadAll(){
   try{
-    const raw=localStorage.getItem('ten_v2'); if(!raw) return;
+    const raw=localStorage.getItem('ten_v3'); if(!raw) return;
     const d=JSON.parse(raw);
     if(d.posts) posts=d.posts;
     if(d.notifications) notifications=d.notifications;
@@ -394,13 +421,32 @@ function toast(msg){const el=document.createElement('div');el.className='toast';
 function unreadNotifs(){return notifications.filter(n=>!state.notifRead.has(n.id)).length}
 function unreadChats(){return state.chats.reduce((a,c)=>a+(c.unread||0),0)}
 
-function renderAvatar(u, size=''){
+function renderAvatar(u, size='', editable=false){
+  u = u || {name:'?', color:'#333', premium:false, aura:'white'};
   const auraOn = u.premium ? 'on' : '';
   const auraColor = (AURA_COLORS.find(a=>a.id===u.aura)||AURA_COLORS[0]).color;
-  return `<div class="avatar-wrap">
+  const imgStyle = u.avatar ? `background-image:url(${u.avatar});background-color:${u.color||'#333'}` : `background:${u.color||'#333'}`;
+  const imgClass = u.avatar ? 'has-img' : '';
+  const editBtn = editable ? `<button class="avatar-edit-hint" onclick="event.stopPropagation();pickAvatar()" title="Аватар"><svg viewBox="0 0 24 24"><path d="M12 15.2a3.2 3.2 0 100-6.4 3.2 3.2 0 000 6.4zM9 2L7.17 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2h-3.17L15 2H9z"/></svg></button>` : '';
+  return `<div class="avatar-wrap ${size}">
     <div class="aura ${auraOn}" style="--aura-color:${auraColor}"></div>
-    <div class="avatar ${size}" style="background:${u.color||'#333'}">${initial(u.name)}</div>
+    <div class="avatar ${size} ${imgClass}" style="${imgStyle}">${u.avatar?'':initial(u.name)}</div>
+    ${editBtn}
   </div>`;
+}
+function pickAvatar(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0]; if(!f)return;
+    if(f.size>2e6){toast('Максимум 2 МБ');return;}
+    const r=new FileReader(); r.onload=()=>{USERS.me.avatar=r.result; saveAll(); renderApp(); toast('Аватар обновлён')}; r.readAsDataURL(f);
+  }; inp.click();
+}
+function pickBanner(){
+  const inp=document.createElement('input'); inp.type='file'; inp.accept='image/*';
+  inp.onchange=()=>{const f=inp.files&&inp.files[0]; if(!f)return;
+    if(f.size>3e6){toast('Максимум 3 МБ');return;}
+    const r=new FileReader(); r.onload=()=>{USERS.me.banner=r.result; saveAll(); renderApp(); toast('Фон обновлён')}; r.readAsDataURL(f);
+  }; inp.click();
 }
 function verifiedSvg(){return `<svg class="verified-badge" viewBox="0 0 24 24"><path d="M12 2L9.2 4.1 5.7 3.8 4.8 7.2 1.7 9l1.5 3.4L1.7 15.8l3.1 1.8.9 3.4 3.5-.3L12 22l2.8-2.1 3.5.3.9-3.4 3.1-1.8-1.5-3.4L22.3 9l-3.1-1.8-.9-3.4-3.5.3L12 2zm-1.3 13.3l-3.2-3.2 1.4-1.4 1.8 1.8 4.6-4.6 1.4 1.4-6 6z"/></svg>`}
 
@@ -445,7 +491,7 @@ VIEWS.home = () => {
     </div>
   </div>
   <div class="composer" onclick="openComposer()">
-    ${renderAvatar(USERS.me)}
+    ${renderAvatar(USERS.me,'')}
     <div class="composer-body">
       <textarea placeholder="Что происходит?" readonly rows="1" style="cursor:pointer"></textarea>
     </div>
@@ -602,12 +648,14 @@ VIEWS.profile = () => {
     <div style="flex:1"><div style="font-weight:700">${escapeHtml(u.name)}</div><div style="color:var(--text-2);font-size:12px">${myPosts.length} постов</div></div>
     <button class="theme-toggle" onclick="toggleTheme()"><svg viewBox="0 0 24 24">${state.theme==='dark'?ICONS.sun:ICONS.moon}</svg></button>
   </div></div>
-  <div class="profile-header"></div>
+  <div class="profile-header" style="${u.banner?`background-image:url(${u.banner});background-color:#111`:''}" onclick="pickBanner()">
+    <span class="banner-edit">Изменить фон</span>
+  </div>
   <div class="profile-avatar-wrap">
-    ${renderAvatar(u,'xl')}
-    <div style="display:flex;gap:8px">
-      <button class="profile-edit-btn" onclick="openSettings()">Настройки</button>
-      <button class="profile-edit-btn" onclick="openEditProfile()">Изменить</button>
+    ${renderAvatar(u,'xl',true)}
+    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end">
+      <button class="profile-edit-btn" onclick="event.stopPropagation();openSettings()">Настройки</button>
+      <button class="profile-edit-btn" onclick="event.stopPropagation();openEditProfile()">Изменить</button>
     </div>
   </div>
   <div class="profile-info">
@@ -620,8 +668,8 @@ VIEWS.profile = () => {
       ${u.premium?`<span style="font-weight:600">Premium</span>`:''}
     </div>
     <div class="profile-stats">
-      <div><b>${u.following}</b> <span>подписок</span></div>
-      <div><b>${formatCount(u.followers)}</b> <span>подписчиков</span></div>
+      <div><b>${state.following.size}</b> <span>подписок</span></div>
+      <div><b>${formatCount(u.followers||0)}</b> <span>подписчиков</span></div>
     </div>
   </div>
   <div class="tabs">
@@ -659,6 +707,63 @@ VIEWS.settings = () => {
     <div><div class="label">Сбросить данные</div><div class="desc">Очистить локальное хранилище</div></div>
   </div>`;
 };
+
+
+VIEWS.panel2010 = () => {
+  const totalLikes = posts.reduce((a,p)=>a+p.likes+(state.liked.has(p.id)?1:0),0);
+  const totalReposts = posts.reduce((a,p)=>a+p.reposts+(state.reposted.has(p.id)?1:0),0);
+  const userList = Object.entries(USERS).map(([id,u])=>({id,...u}));
+  return `
+  <div class="main-header"><div class="header-top">
+    <button class="icon-btn" onclick="navigate('home')"><svg viewBox="0 0 24 24">${ICONS.back}</svg></button>
+    <h1 style="font-size:17px;flex:1">2010</h1>
+    <button class="theme-toggle" onclick="toggleTheme()"><svg viewBox="0 0 24 24">${state.theme==='dark'?ICONS.sun:ICONS.moon}</svg></button>
+  </div></div>
+  <div class="admin-grid">
+    <div class="admin-card"><div class="n">${posts.length}</div><div class="l">Постов</div></div>
+    <div class="admin-card"><div class="n">${userList.length}</div><div class="l">Аккаунтов</div></div>
+    <div class="admin-card"><div class="n">${totalLikes}</div><div class="l">Лайков</div></div>
+    <div class="admin-card"><div class="n">${totalReposts}</div><div class="l">Репостов</div></div>
+    <div class="admin-card"><div class="n">${state.chats.length}</div><div class="l">Чатов</div></div>
+    <div class="admin-card"><div class="n">${notifications.length}</div><div class="l">Уведомлений</div></div>
+  </div>
+  <div style="padding:8px 16px;font-weight:700">Аккаунты</div>
+  <div style="overflow-x:auto">
+    <table class="admin-table">
+      <thead><tr><th>Имя</th><th>@</th><th>Premium</th><th></th></tr></thead>
+      <tbody>
+        ${userList.map(u=>`<tr>
+          <td>${escapeHtml(u.name)}</td>
+          <td>@${escapeHtml(u.handle)}</td>
+          <td>${u.premium?'да':'нет'}</td>
+          <td><button class="btn-outline" style="padding:4px 10px;font-size:12px" onclick="adminTogglePremium('${u.id}')">Premium</button>
+          <button class="btn-outline" style="padding:4px 10px;font-size:12px;margin-left:4px" onclick="adminRemovePosts('${u.id}')">Посты</button></td>
+        </tr>`).join('')}
+      </tbody>
+    </table>
+  </div>
+  <div style="padding:16px;font-weight:700">Последние посты</div>
+  ${posts.slice(0,8).map(p=>`<div style="padding:10px 16px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;gap:12px;align-items:center">
+    <div style="min-width:0;flex:1"><b>@${USERS[p.author]?.handle||p.author}</b> — <span style="color:var(--text-2)">${escapeHtml(p.text.slice(0,80))}</span></div>
+    <button class="btn-outline" style="padding:4px 10px;font-size:12px;flex-shrink:0" onclick="adminDeletePost('${p.id}')">Удалить</button>
+  </div>`).join('')}
+  <div style="padding:16px"><button class="btn-post" style="width:100%" onclick="navigate('home')">Выйти из 2010</button></div>`;
+};
+function adminTogglePremium(id){
+  if(!USERS[id])return;
+  USERS[id].premium=!USERS[id].premium;
+  if(USERS[id].premium) USERS[id].verified=true;
+  saveAll(); renderApp(); toast('Premium: '+USERS[id].handle);
+}
+function adminDeletePost(id){
+  posts=posts.filter(p=>String(p.id)!==String(id));
+  saveAll(); renderApp(); toast('Пост удалён');
+}
+function adminRemovePosts(id){
+  const n=posts.filter(p=>p.author===id).length;
+  posts=posts.filter(p=>p.author!==id);
+  saveAll(); renderApp(); toast('Удалено постов: '+n);
+}
 
 /* ============ NAV ============ */
 function navigate(view){
@@ -801,7 +906,12 @@ function sharePost(id){
   if(navigator.clipboard) navigator.clipboard.writeText(url).then(()=>toast('Ссылка скопирована')).catch(()=>toast('Ссылка: '+url));
   else toast('Ссылка: '+url);
 }
-function doSearch(q){if(!q)return;toast('Поиск: '+q);navigate('explore')}
+function doSearch(q){
+  if(!q)return;
+  const key=String(q).trim();
+  if(key==='2010'){state.view='panel2010';renderApp();return;}
+  toast('Поиск: '+key); navigate('explore');
+}
 function joinSpace(title){toast('Вы в комнате: '+title.slice(0,40))}
 function openChat(id){state.activeChat=id;const c=state.chats.find(x=>x.id===id);if(c)c.unread=0;saveAll();renderApp()}
 function closeChat(){state.activeChat=null;renderApp()}
@@ -821,7 +931,7 @@ function sendChatMessage(){
 }
 function clearData(){
   if(!confirm('Сбросить все локальные данные?'))return;
-  localStorage.removeItem('ten_v2'); localStorage.removeItem('ten_theme'); location.reload();
+  localStorage.removeItem('ten_v3'); localStorage.removeItem('ten_theme'); location.reload();
 }
 
 /* ============ COMPOSER / EDIT / THREAD ============ */
