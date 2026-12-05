@@ -1095,6 +1095,129 @@ html,body{overflow-x:hidden;max-width:100vw}
 .post{border-bottom:1px solid rgba(255,255,255,.05);padding:14px 16px}
 .post .media img{border-radius:16px;max-height:360px;object-fit:cover;width:100%}
 
+
+/* ========== Full Glassmorphism + motion 2026 ========== */
+html{scroll-behavior:smooth}
+body,button,input,select,textarea{
+  font-family: -apple-system,BlinkMacSystemFont,"SF Pro Rounded","Segoe UI",Roboto,sans-serif;
+}
+*{transition-timing-function:cubic-bezier(.22,1,.36,1)}
+:root{
+  --glass:rgba(255,255,255,.07);
+  --glass-2:rgba(255,255,255,.12);
+  --glass-b:rgba(255,255,255,.16);
+  --blur:blur(22px) saturate(160%);
+  --spring:cubic-bezier(.22,1.2,.36,1);
+  --ease:cubic-bezier(.22,1,.36,1);
+  --acc:#f5c542;
+}
+body{
+  background:
+    radial-gradient(1200px 600px at 10% -10%, rgba(245,197,66,.08), transparent 50%),
+    radial-gradient(900px 500px at 100% 0%, rgba(255,255,255,.05), transparent 45%),
+    #000 !important;
+}
+.glass, .auth-card, .gate-btn, .post, .itd-banner, .itd-actions .pill, .itd-actions .icon-round,
+.itd-tabs, .max-set-block, .chat-hd, .chat-in, .itd-feed-top, .itd-menu, .mob, .user-search-panel input,
+.icon-btn, .btn-glass, .max-chat-row:active, .composer, .modal-card {
+  background: var(--glass) !important;
+  border: 1px solid var(--glass-b) !important;
+  backdrop-filter: var(--blur) !important;
+  -webkit-backdrop-filter: var(--blur) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,.28), inset 0 1px 0 rgba(255,255,255,.08) !important;
+}
+.mob{
+  background:rgba(20,20,24,.55)!important;
+  backdrop-filter:blur(24px) saturate(180%)!important;
+}
+.post{border-radius:20px;margin:8px 12px;border:1px solid var(--glass-b)!important}
+.av, .itd-av{
+  box-shadow:0 4px 20px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.1);
+}
+
+/* smoother page transitions */
+#main > *{animation:pageIn .38s var(--spring) both}
+@keyframes pageIn{from{opacity:0;transform:translateY(12px) scale(.985)}to{opacity:1;transform:none}}
+.bubble,.max-chat-row,.max-set-row,.post,.user-hit{
+  animation:softIn .4s var(--spring) both;
+}
+@keyframes softIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* bigger cute icons */
+.mob button svg{width:26px!important;height:26px!important}
+.mob button span{font-size:11px!important;font-weight:700}
+.nav-btn svg{width:26px;height:26px}
+.itd-top-right button svg, .icon-btn svg, .chat-tools button svg{width:22px;height:22px}
+.gate-btn .gico{font-size:28px;line-height:1;margin-bottom:6px}
+.auth-card h1{letter-spacing:-1.2px}
+
+/* auth glass full screen */
+.auth{
+  min-height:100vh;display:grid;place-items:center;padding:24px 16px;
+  background:
+    radial-gradient(800px 400px at 50% 0%, rgba(245,197,66,.12), transparent 55%),
+    #000;
+}
+.auth-card{
+  width:min(400px,100%);padding:28px 22px;border-radius:28px!important;
+  animation:softIn .45s var(--spring);
+}
+.auth-card h1{font-size:28px;font-weight:900;margin:0 0 6px}
+.auth-card p{color:rgba(255,255,255,.5);font-size:14px;margin:0 0 18px;line-height:1.4}
+.auth-card .field{margin-bottom:14px}
+.auth-card .field label{display:block;font-size:12px;font-weight:700;color:rgba(255,255,255,.45);margin-bottom:6px}
+.auth-card input, .auth-card select{
+  width:100%;box-sizing:border-box;padding:14px 16px;border-radius:16px;
+  border:1px solid var(--glass-b);background:rgba(0,0,0,.35);color:#fff;
+  font-size:16px;outline:none;transition:border .2s, box-shadow .2s;
+}
+.auth-card input:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(245,197,66,.15)}
+.cta, .solid-cta{
+  width:100%;padding:15px;border-radius:18px!important;border:0;
+  background:linear-gradient(180deg,#fff 0%,#e8e8e8 100%)!important;
+  color:#000!important;font-weight:800;font-size:16px;
+  box-shadow:0 8px 24px rgba(255,255,255,.12)!important;
+  transition:transform .25s var(--spring), opacity .2s;
+}
+.cta:active,.solid-cta:active{transform:scale(.97)}
+.gate-btn{
+  border-radius:22px!important;padding:18px 18px!important;
+  transition:transform .3s var(--spring), background .2s!important;
+}
+.gate-btn:active{transform:scale(.97)}
+.gate-stack{display:grid;gap:12px;margin-top:8px}
+.auth-divider{display:flex;align-items:center;gap:12px;margin:16px 0;color:rgba(255,255,255,.3);font-size:12px}
+.auth-divider::before,.auth-divider::after{content:'';flex:1;height:1px;background:rgba(255,255,255,.1)}
+.auth-logo{
+  font-size:42px;font-weight:900;letter-spacing:-2px;text-align:center;margin-bottom:8px;
+  background:linear-gradient(180deg,#fff,#aaa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;
+}
+.step-dots{display:flex;gap:6px;justify-content:center;margin:0 0 18px}
+.step-dots i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.15);display:block;transition:all .3s var(--spring)}
+.step-dots i.on{background:var(--acc);width:22px;border-radius:6px}
+.code-row{display:flex;gap:10px;justify-content:center;margin:12px 0 18px}
+.code-row input{
+  width:52px!important;height:56px;text-align:center;font-size:22px;font-weight:800;
+  border-radius:16px!important;
+}
+.emoji-grid{display:flex;flex-wrap:wrap;gap:8px}
+.emoji-grid button{
+  width:48px;height:48px;border-radius:16px;border:1px solid var(--glass-b);
+  background:rgba(0,0,0,.3);font-size:24px;transition:transform .2s var(--spring);
+}
+.emoji-grid button.on{border-color:var(--acc);box-shadow:0 0 0 2px rgba(245,197,66,.25);transform:scale(1.08)}
+.google-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:14px;border-radius:18px;border:1px solid var(--glass-b);
+  background:rgba(255,255,255,.08);color:#fff;font-weight:700;font-size:15px;
+  transition:transform .25s var(--spring);
+}
+.google-btn:active{transform:scale(.97)}
+.google-btn svg{width:20px;height:20px}
+.err{color:#ff6b6b;font-size:13px;min-height:18px;margin-bottom:8px}
+.auth-back{background:none;border:0;color:rgba(255,255,255,.5);font-size:14px;cursor:pointer;margin-bottom:12px}
+.auth-back:hover{color:#fff}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1656,140 +1779,250 @@ function postCard(p){
 }
 
 /* views */
+
 function viewAuth(){
-  const mode=state.authMode;
+  const mode=state.authMode||'gate';
+  const s=state.regStep||1;
+  const dots=`<div class="step-dots">${[1,2,3,4].map(i=>`<i class="${i===s?'on':''}"></i>`).join('')}</div>`;
+
   if(mode==='gate'){
-    return `<div class="auth"><div class="auth-card glass">
-      <div class="logo-row"><h1>TEN</h1></div>
-      <p>Пространство для коротких мыслей, диалогов и рекомендаций.</p>
-      <div class="auth-gate">
-        <button class="gate-btn glass" onclick="state.authMode='register';state.regStep=1;state.regDraft={};render()">
-          <b>Регистрация по телефону</b>
-          <span>Номер скрыт от других. Шаги: телефон → код → ник.</span>
-        </button>
-        <button class="gate-btn glass" onclick="state.authMode='login';render()">
-          <b>Вход по email</b>
-          <span>Для существующих аккаунтов — email или никнейм и пароль.</span>
-        </button>
-        <button class="google-btn" onclick="googleAuth()">
+    return `<div class="auth"><div class="auth-card">
+      <div class="auth-logo">TEN</div>
+      <p style="text-align:center">Микроблогинг · чаты · кланы</p>
+      <div class="gate-stack">
+        <button type="button" class="google-btn" onclick="doGoogleAuth()">
           <svg viewBox="0 0 24 24">${I.google||''}</svg>
           Продолжить с Google
         </button>
+        <button type="button" class="gate-btn" onclick="state.authMode='register';state.regStep=1;state.regDraft={};render()">
+          <span class="gico">📱</span>
+          <b>Через телефон</b>
+          <span>Номер не виден другим · логин и пароль задаёте сами</span>
+        </button>
       </div>
+      <div class="auth-divider">уже есть аккаунт</div>
+      <button type="button" class="gate-btn" onclick="state.authMode='login';render()">
+        <span class="gico">🔑</span>
+        <b>Войти</b>
+        <span>Логин (ник) и пароль</span>
+      </button>
     </div></div>`;
   }
-  if(mode==='register'){
-    const s=state.regStep||1;
-    const dots=`<div class="step-dots"><i class="${s>=1?(s>1?'done':'on'):''}"></i><i class="${s>=2?(s>2?'done':'on'):''}"></i><i class="${s>=3?(s>3?'done':'on'):''}"></i><i class="${s>=4?'on':''}"></i></div>`;
-    if(s===1){
-      return `<div class="auth"><div class="auth-card glass auth-step">
-        <button class="auth-back" onclick="state.authMode='gate';render()">← Назад</button>
-        <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Телефон</h1>
-        <p>Номер только для регистрации. Другим не виден.</p>
-        ${dots}
-        <div class="err" id="aerr"></div>
-        <div class="field"><label>Номер телефона</label>
-          <input id="aphone" type="tel" maxlength="20" placeholder="+7 900 000-00-00" value="${esc(state.regDraft.phone||'')}" autocomplete="tel">
-          <div class="hint-private">Приватно · не в профиле</div>
-        </div>
-        <button class="cta solid-cta" onclick="regGoPhone()">Продолжить</button>
-      </div></div>`;
-    }
-    if(s===2){
-      return `<div class="auth"><div class="auth-card glass auth-step">
-        <button class="auth-back" onclick="state.regStep=1;render()">← Назад</button>
-        <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Подтверждение</h1>
-        <p>Код отправлен на ${esc(state.regDraft.phone||'')}. Для демо введите <b>1234</b>.</p>
-        ${dots}
-        <div class="err" id="aerr"></div>
-        <div class="code-row">
-          <input id="c0" maxlength="1" inputmode="numeric" oninput="codeMove(0)">
-          <input id="c1" maxlength="1" inputmode="numeric" oninput="codeMove(1)">
-          <input id="c2" maxlength="1" inputmode="numeric" oninput="codeMove(2)">
-          <input id="c3" maxlength="1" inputmode="numeric" oninput="codeMove(3)">
-        </div>
-        <button class="cta solid-cta" onclick="regGoCode()">Подтвердить</button>
-      </div></div>`;
-    }
-    if(s===3){
-      return `<div class="auth"><div class="auth-card glass auth-step">
-        <button class="auth-back" onclick="state.regStep=2;render()">← Назад</button>
-        <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Никнейм</h1>
-        <p>Проверим, свободен ли ник в TEN.</p>
-        ${dots}
-        <div class="err" id="aerr"></div>
-        <div class="field"><label>Никнейм</label>
-          <input id="ahandle" maxlength="16" placeholder="username" value="${esc(state.regDraft.handle||'')}" oninput="checkHandleLive(this.value)" autocomplete="username">
-          <div class="handle-status wait" id="hstat">латиница, цифры, _ · от 3 символов</div>
-        </div>
-        <div class="field"><label>Имя</label>
-          <input id="aname" maxlength="40" placeholder="Как вас зовут" value="${esc(state.regDraft.name||'')}">
-        </div>
-        <button class="cta solid-cta" onclick="regGoHandle()">Продолжить</button>
-      </div></div>`;
-    }
-    // step 4 profile finish
-    return `<div class="auth"><div class="auth-card glass auth-step">
-      <button class="auth-back" onclick="state.regStep=3;render()">← Назад</button>
-      <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Профиль</h1>
-      <p>Эмодзи, роль, email и пароль. Аватар-фото можно сменить позже.</p>
-      ${dots}
+
+  if(mode==='login'){
+    return `<div class="auth"><div class="auth-card">
+      <button type="button" class="auth-back" onclick="state.authMode='gate';render()">← Назад</button>
+      <h1>Вход</h1>
+      <p>Логин — это ваш @никнейм. Почта не нужна.</p>
       <div class="err" id="aerr"></div>
-      <div class="field"><label>Эмодзи-аватар</label>
-        <div class="emoji-grid">${EMOJIS.map(e=>`<button type="button" class="${state.emojiPick===e?'on':''}" onclick="state.emojiPick='${e}';render()">${e}</button>`).join('')}</div>
-      </div>
-      <div class="field"><label>Роль</label>
-        <select id="arole"><option value="user">Пользователь</option><option value="blogger">Блогер</option></select>
-      </div>
-      <div class="field"><label>Email (необязательно)</label>
-        <input id="aemail" type="email" maxlength="80" placeholder="можно пропустить — вход по телефону" value="${esc(state.regDraft.email||'')}">
-        <div class="hint-private">Вход: номер телефона + пароль</div>
+      <div class="field"><label>Логин</label>
+        <input id="alogin" maxlength="32" placeholder="username" autocomplete="username">
       </div>
       <div class="field"><label>Пароль</label>
-        <input id="apass" type="password" maxlength="64" placeholder="минимум 6 символов">
+        <input id="apass" type="password" maxlength="64" placeholder="••••••••" autocomplete="current-password">
       </div>
-      <button class="cta solid-cta" onclick="regFinish()">Создать аккаунт</button>
+      <button type="button" class="cta" onclick="doLogin()">Войти</button>
+      <p style="text-align:center;margin-top:14px;font-size:13px">
+        <a href="#" style="color:var(--acc)" onclick="event.preventDefault();state.authMode='register';state.regStep=1;render()">Создать аккаунт</a>
+      </p>
     </div></div>`;
   }
-  // login
-  return `<div class="auth"><div class="auth-card glass auth-step">
-    <button class="auth-back" onclick="state.authMode='gate';render()">← Назад</button>
-    <div class="logo-row"><h1>TEN</h1></div>
-    <p>Вход для существующих аккаунтов</p>
+
+  // REGISTER multi-step: phone -> code -> login+pass -> emoji/role
+  if(s===1){
+    return `<div class="auth"><div class="auth-card">
+      <button type="button" class="auth-back" onclick="state.authMode='gate';render()">← Назад</button>
+      <h1>Телефон</h1>
+      <p>Номер только для регистрации. Другим не показывается.</p>
+      ${dots}
+      <div class="err" id="aerr"></div>
+      <div class="field"><label>Номер телефона</label>
+        <input id="aphone" type="tel" maxlength="20" placeholder="+7 900 000-00-00" value="${esc(state.regDraft.phone||'')}" autocomplete="tel">
+      </div>
+      <button type="button" class="cta" onclick="regGoPhone()">Продолжить</button>
+    </div></div>`;
+  }
+  if(s===2){
+    return `<div class="auth"><div class="auth-card">
+      <button type="button" class="auth-back" onclick="state.regStep=1;render()">← Назад</button>
+      <h1>Код</h1>
+      <p>Код на ${esc(state.regDraft.phone||'')}. Демо: <b>1234</b></p>
+      ${dots}
+      <div class="err" id="aerr"></div>
+      <div class="code-row">
+        <input id="c0" maxlength="1" inputmode="numeric" oninput="codeMove(0)">
+        <input id="c1" maxlength="1" inputmode="numeric" oninput="codeMove(1)">
+        <input id="c2" maxlength="1" inputmode="numeric" oninput="codeMove(2)">
+        <input id="c3" maxlength="1" inputmode="numeric" oninput="codeMove(3)">
+      </div>
+      <button type="button" class="cta" onclick="regGoCode()">Подтвердить</button>
+    </div></div>`;
+  }
+  if(s===3){
+    return `<div class="auth"><div class="auth-card">
+      <button type="button" class="auth-back" onclick="state.regStep=2;render()">← Назад</button>
+      <h1>Логин и пароль</h1>
+      <p>Логин = @ник. Им будете входить. Без почты.</p>
+      ${dots}
+      <div class="err" id="aerr"></div>
+      <div class="field"><label>Логин</label>
+        <input id="ahandle" maxlength="16" placeholder="username" value="${esc(state.regDraft.handle||'')}" oninput="checkHandleLive(this.value)" autocomplete="username">
+        <div class="handle-status wait" id="hstat">латиница, цифры, _ · от 3 символов</div>
+      </div>
+      <div class="field"><label>Отображаемое имя</label>
+        <input id="aname" maxlength="40" placeholder="Как вас зовут" value="${esc(state.regDraft.name||'')}">
+      </div>
+      <div class="field"><label>Пароль</label>
+        <input id="apass" type="password" maxlength="64" placeholder="минимум 6 символов" autocomplete="new-password">
+      </div>
+      <div class="field"><label>Ещё раз пароль</label>
+        <input id="apass2" type="password" maxlength="64" placeholder="повторите" autocomplete="new-password">
+      </div>
+      <button type="button" class="cta" onclick="regGoHandle()">Продолжить</button>
+    </div></div>`;
+  }
+  // step 4
+  return `<div class="auth"><div class="auth-card">
+    <button type="button" class="auth-back" onclick="state.regStep=3;render()">← Назад</button>
+    <h1>Почти готово</h1>
+    <p>Выберите эмодзи и роль. Аватар-фото — позже в профиле.</p>
+    ${dots}
     <div class="err" id="aerr"></div>
-    <div class="field"><label>Телефон или email</label><input id="ahandle" maxlength="80" placeholder="+7900... или you@mail.com" autocomplete="username"></div>
-    <div class="field"><label>Пароль</label><input id="apass" type="password" maxlength="64" placeholder="Ваш пароль"></div>
-    <button class="cta solid-cta" onclick="doAuth()">Войти</button>
+    <div class="field"><label>Эмодзи</label>
+      <div class="emoji-grid">${(typeof EMOJIS!=='undefined'?EMOJIS:['🔥','😎','👾','🐼','🚀','💜','✨','🎯']).map(e=>`<button type="button" class="${state.emojiPick===e?'on':''}" onclick="state.emojiPick='${e}';render()">${e}</button>`).join('')}</div>
+    </div>
+    <div class="field"><label>Роль</label>
+      <select id="arole"><option value="user">Пользователь</option><option value="blogger">Блогер</option></select>
+    </div>
+    <button type="button" class="cta" onclick="regFinish()">Создать аккаунт</button>
   </div></div>`;
 }
-function aerr(t){const e=$('#aerr');if(e)e.textContent=t||''}
-function googleAuth(){
-  if(!sbOn){ toast('Облако недоступно'); return; }
-  toast('Переход в Google...');
-  sbGoogle().catch(e=>{
-    console.warn(e);
-    toast('Google не настроен в Supabase. Используйте регистрацию по телефону.');
-  });
-}
 
+
+function codeMove(i){
+  const el=document.getElementById('c'+i); if(!el) return;
+  if(el.value && i<3) document.getElementById('c'+(i+1))?.focus();
+  if(!el.value && i>0 && event && event.inputType==='deleteContentBackward') document.getElementById('c'+(i-1))?.focus();
+}
 function regGoPhone(){
-  const phone=($('#aphone')?.value||'').replace(/[^0-9+]/g,'');
-  if(phone.length<10) return aerr('Укажите корректный номер');
-  if(reg().some(u=>u.phone&&u.phone===phone)) return aerr('Этот номер уже зарегистрирован');
+  const phone=($('#aphone')?.value||'').trim();
+  const err=$('#aerr');
+  const digits=phone.replace(/\D/g,'');
+  if(digits.length<10){ if(err) err.textContent='Введите корректный номер'; return; }
   state.regDraft.phone=phone;
   state.regStep=2; render();
+  setTimeout(()=>document.getElementById('c0')?.focus(),100);
 }
+function regGoCode(){
+  const code=[0,1,2,3].map(i=>(document.getElementById('c'+i)?.value||'')).join('');
+  const err=$('#aerr');
+  if(code!=='1234'){ if(err) err.textContent='Неверный код. Демо: 1234'; return; }
+  state.regStep=3; render();
+}
+async function checkHandleLive(v){
+  const st=$('#hstat'); if(!st) return;
+  v=(v||'').trim().toLowerCase();
+  if(!/^[a-z0-9_]{3,16}$/.test(v)){ st.className='handle-status wait'; st.textContent='латиница, цифры, _ · от 3 символов'; return; }
+  st.textContent='Проверка…';
+  let free=true;
+  try{
+    if(reg().some(u=>u.handle===v)) free=false;
+    else if(sbOn && typeof sbHandleFree==='function') free=await sbHandleFree(v);
+  }catch(e){}
+  st.className='handle-status '+(free?'ok':'bad');
+  st.textContent=free?'Свободен ✓':'Занят';
+  state.regDraft.handleFree=free;
+}
+function regGoHandle(){
+  const handle=($('#ahandle')?.value||'').trim().toLowerCase().replace(/^@/,'');
+  const name=($('#aname')?.value||'').trim();
+  const pass=$('#apass')?.value||'';
+  const pass2=$('#apass2')?.value||'';
+  const err=$('#aerr');
+  if(!/^[a-z0-9_]{3,16}$/.test(handle)){ if(err) err.textContent='Логин: 3–16 символов, a-z 0-9 _'; return; }
+  if(state.regDraft.handleFree===false){ if(err) err.textContent='Логин занят'; return; }
+  if(!name){ if(err) err.textContent='Укажите имя'; return; }
+  if(pass.length<6){ if(err) err.textContent='Пароль минимум 6 символов'; return; }
+  if(pass!==pass2){ if(err) err.textContent='Пароли не совпадают'; return; }
+  state.regDraft.handle=handle;
+  state.regDraft.name=name;
+  state.regDraft.pass=pass;
+  state.regStep=4; render();
+}
+async function regFinish(){
+  const err=$('#aerr');
+  const role=($('#arole')?.value||'user');
+  const d=state.regDraft||{};
+  if(!d.handle||!d.pass||!d.phone){ if(err) err.textContent='Данные неполные — начните снова'; return; }
+  const emoji=state.emojiPick||'🔥';
+  // local registry
+  const list=reg();
+  if(list.some(u=>u.handle===d.handle)){ if(err) err.textContent='Логин занят'; return; }
+  const user={
+    handle:d.handle, name:d.name||d.handle, passwordHash:h(d.pass),
+    phone:d.phone, emoji, role, verified:false, premium:false,
+    bio:'', followers:0, following:0, createdAt:Date.now()
+  };
+  // supabase optional
+  if(sbOn){
+    try{
+      const email = d.handle + '@ten.user';
+      await sbSignUp({ email, password:d.pass, handle:d.handle, name:user.name, phone:d.phone, emoji, role });
+    }catch(e){
+      console.warn(e);
+      // continue local if already registered remotely
+    }
+  }
+  list.push(user); saveReg(list);
+  loginSession(user);
+  state.authMode='gate'; state.regStep=1; state.regDraft={};
+  state.view='home'; render();
+  toast('Добро пожаловать в TEN');
+}
+
+
+async function doGoogleAuth(){
+  if(!sbOn){ toast('Google: нужен Supabase'); return; }
+  try{ await sbGoogle(); }catch(e){ toast(e.message||'Google ошибка'); }
+}
+
+async function doLogin(){
+  const login=($('#alogin')?.value||'').trim().replace(/^@/,'');
+  const pass=$('#apass')?.value||'';
+  const err=$('#aerr');
+  if(!login||!pass){ if(err) err.textContent='Заполните логин и пароль'; return; }
+  // local first
+  try{
+    const list=reg();
+    const u=list.find(x=>x.handle===login);
+    if(u && u.passwordHash===h(pass)){ loginSession(u); state.view='home'; render(); toast('С возвращением'); return; }
+  }catch(e){}
+  // supabase: synthetic email from handle
+  if(sbOn){
+    try{
+      const email = login.includes('@')?login : (login+'@ten.user');
+      await sbSignIn(email, pass);
+      state.session={handle: (sbProfile&&sbProfile.handle)||login}; 
+      state.view='home'; render(); toast('С возвращением'); return;
+    }catch(e){
+      // try phone-style
+      try{
+        await sbSignIn(login, pass);
+        state.view='home'; render(); toast('С возвращением'); return;
+      }catch(e2){
+        if(err) err.textContent='Неверный логин или пароль';
+        return;
+      }
+    }
+  }
+  if(err) err.textContent='Неверный логин или пароль';
+}
+
+
 function codeMove(i){
   const el=$('#c'+i); if(!el)return;
   el.value=(el.value||'').replace(/\D/g,'').slice(0,1);
   if(el.value&&i<3){const n=$('#c'+(i+1));if(n)n.focus()}
-}
-function regGoCode(){
-  const code=[0,1,2,3].map(i=>($('#c'+i)?.value||'')).join('');
-  if(code!=='1234') return aerr('Неверный код. Для демо: 1234');
-  state.regDraft.verified=true;
-  state.regStep=3; render();
-  setTimeout(()=>{$('#ahandle')?.focus()},100);
 }
 function checkHandleLive(v){
   const st=$('#hstat'); if(!st)return;
@@ -1808,44 +2041,6 @@ function checkHandleLive(v){
       else{st.className='handle-status bad';st.textContent='ник занят'}
     }).catch(()=>{});
   }
-}
-function regGoHandle(){
-  let handle=($('#ahandle')?.value||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
-  const name=($('#aname')?.value||'').trim().slice(0,40);
-  if(handle.length<3) return aerr('Ник: от 3 символов');
-  if(handle==='ten'||reg().some(u=>u.handle===handle)) return aerr('Ник занят — выберите другой');
-  if(!name||name.length<2) return aerr('Введите имя');
-  state.regDraft.handle=handle; state.regDraft.name=name;
-  state.regStep=4; render();
-}
-function regFinish(){
-  const d=state.regDraft||{};
-  const email=($('#aemail')?.value||'').trim().toLowerCase();
-  const pass=$('#apass')?.value||'';
-  const role=$('#arole')?.value||'user';
-  if(!pass||pass.length<6) return aerr('Пароль от 6 символов');
-  if(!d.phone) return aerr('Сначала подтвердите телефон');
-  (async()=>{
-    try{
-      if(sbOn){
-        const em = email || (String(d.phone).replace(/\D/g,'')+'@ten.phone');
-        await sbSignUp({email:em,password:pass,handle:d.handle,name:d.name,phone:d.phone,emoji:state.emojiPick,role});
-        const local=sbToLocal(sbProfile)||{name:d.name,handle:d.handle,emoji:state.emojiPick,role,verified:false,premium:false,bio:'',followers:0,following:0,banner:'',avatarPhoto:'',email:em};
-        loginSession({...local,passwordHash:h(pass)});
-        try{ await sbLoadPosts(); }catch(e){console.warn(e)}
-        try{ chats = await sbListConversations(); }catch(e){}
-      } else if(apiOn){
-        const u=await apiRegister({handle:d.handle,email:email||(d.phone+'@ten.phone'),password:pass,displayName:d.name,phone:d.phone,emoji:state.emojiPick,role});
-        loginSession({...apiUserToLocal(u),passwordHash:h(pass)});
-        try{ await apiLoadFeed('forYou'); }catch(e){}
-      } else {
-        const err=register(d.name,d.handle,pass,state.emojiPick,role,d.phone,email||(d.phone+'@ten.local'));
-        if(err) return aerr(err);
-      }
-      state.regDraft={}; state.regStep=1; state.view='home';
-      render(); toast('Добро пожаловать в TEN');
-    }catch(e){ aerr(e.message||'Ошибка регистрации'); }
-  })();
 }
 function doAuth(){
   const ident=$('#ahandle')?.value; const pass=$('#apass')?.value;
