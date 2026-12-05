@@ -973,6 +973,128 @@ html,body{overflow-x:hidden;max-width:100vw}
 }
 .user-hit:active{background:rgba(255,255,255,.06)}
 
+
+/* ========== ITD-style profile & shell ========== */
+.itd-prof{padding-bottom:100px;min-height:100%}
+.itd-banner{
+  margin:12px 16px 0;height:110px;border-radius:20px;
+  background:linear-gradient(145deg,#1a1a1f,#0d0d10);
+  border:1px solid rgba(255,255,255,.06);position:relative;
+}
+.itd-banner.has-img{background-size:cover;background-position:center}
+.itd-top-right{position:fixed;top:12px;right:14px;z-index:30;display:flex;gap:8px}
+.itd-top-right button{
+  width:42px;height:42px;border-radius:50%;border:0;
+  background:rgba(30,30,34,.9);color:#fff;display:grid;place-items:center;
+  box-shadow:0 4px 16px rgba(0,0,0,.4);
+}
+.itd-av-wrap{display:flex;justify-content:center;margin-top:-48px;position:relative;z-index:2}
+.itd-av{
+  width:88px;height:88px;border-radius:50%;background:#1c1c22;
+  border:3px solid #0a0a0c;overflow:hidden;position:relative;
+  display:grid;place-items:center;font-size:40px;
+  box-shadow:0 8px 28px rgba(0,0,0,.45);
+}
+.itd-av img{width:100%;height:100%;object-fit:cover}
+.itd-av .online{
+  position:absolute;right:4px;bottom:4px;width:14px;height:14px;
+  background:#22c55e;border-radius:50%;border:2px solid #0a0a0c;
+}
+.itd-name{text-align:center;margin-top:12px;font-size:22px;font-weight:800;letter-spacing:-.3px}
+.itd-handle{text-align:center;color:rgba(255,255,255,.45);font-size:14px;margin-top:2px}
+.itd-stats{text-align:center;margin:12px 0 16px;font-size:13px;color:rgba(255,255,255,.5)}
+.itd-stats b{color:#fff;font-weight:700}
+.itd-actions{display:flex;gap:8px;padding:0 16px;justify-content:center;align-items:center}
+.itd-actions .pill{
+  flex:1;max-width:160px;padding:12px 14px;border-radius:999px;border:0;
+  background:#1c1c22;color:#fff;font-size:13px;font-weight:600;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:transform .2s,background .2s;
+}
+.itd-actions .pill:active{transform:scale(.96);background:#28282f}
+.itd-actions .icon-round{
+  width:44px;height:44px;border-radius:50%;border:0;background:#1c1c22;color:#fff;
+  display:grid;place-items:center;flex-shrink:0;
+}
+.itd-reg{text-align:center;font-size:12px;color:rgba(255,255,255,.35);margin:14px 0 8px}
+.itd-tabs{
+  display:flex;margin:8px 16px 12px;background:#141418;border-radius:999px;padding:4px;gap:4px;
+}
+.itd-tabs button{
+  flex:1;border:0;background:transparent;color:rgba(255,255,255,.45);
+  padding:10px;border-radius:999px;font-size:13px;font-weight:600;
+}
+.itd-tabs button.on{background:#2a2a32;color:#fff}
+.itd-empty{text-align:center;padding:48px 16px;color:rgba(255,255,255,.35);font-size:15px}
+
+/* menu popover */
+.itd-menu-bg{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.35)}
+.itd-menu{
+  position:fixed;z-index:81;left:50%;top:42%;transform:translate(-50%,-50%);
+  width:min(300px,86vw);background:#1c1c22;border-radius:16px;
+  border:1px solid rgba(255,255,255,.08);overflow:hidden;
+  box-shadow:0 20px 50px rgba(0,0,0,.55);animation:menuIn .22s cubic-bezier(.2,1.2,.3,1);
+}
+@keyframes menuIn{from{opacity:0;transform:translate(-50%,-48%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+.itd-menu button{
+  display:flex;align-items:center;gap:12px;width:100%;padding:14px 18px;
+  border:0;background:transparent;color:#fff;font-size:15px;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.itd-menu button:last-child{border:0;color:#ef4444}
+.itd-menu button:active{background:rgba(255,255,255,.05)}
+
+/* Feed top tabs ITD */
+.itd-feed-top{
+  position:sticky;top:0;z-index:15;padding:10px 12px 8px;
+  background:rgba(0,0,0,.82);backdrop-filter:blur(16px);
+  display:flex;align-items:center;gap:8px;
+}
+.itd-feed-tabs{display:flex;gap:6px;flex:1;overflow-x:auto}
+.itd-feed-tabs button{
+  flex-shrink:0;border:0;background:transparent;color:rgba(255,255,255,.4);
+  padding:8px 14px;border-radius:999px;font-size:13px;font-weight:600;
+}
+.itd-feed-tabs button.on{background:#2a2a32;color:#fff}
+.itd-feed-top .search-btn{
+  width:40px;height:40px;border-radius:50%;border:0;background:#1c1c22;color:#fff;
+  display:grid;place-items:center;flex-shrink:0;
+}
+
+/* Bottom nav floating pill */
+.mob{
+  left:12px!important;right:12px!important;bottom:calc(10px + env(safe-area-inset-bottom))!important;
+  width:auto!important;height:62px!important;
+  border-radius:28px!important;
+  background:rgba(22,22,26,.94)!important;
+  border:1px solid rgba(255,255,255,.08)!important;
+  box-shadow:0 10px 40px rgba(0,0,0,.5)!important;
+  padding:6px 8px!important;
+}
+.mob button{
+  border-radius:20px!important;font-size:10px!important;gap:2px!important;
+  color:rgba(255,255,255,.4)!important;
+}
+.mob button.on{
+  background:rgba(255,255,255,.1)!important;color:#fff!important;
+}
+.mob button.on svg{fill:#fff!important}
+.mob button svg{width:22px!important;height:22px!important}
+
+/* FAB position above pill nav */
+#fab-post,.max-fab{
+  bottom:calc(86px + env(safe-area-inset-bottom))!important;
+  right:18px!important;
+  width:52px!important;height:52px!important;
+  background:#1c1c22!important;color:#fff!important;
+  border:1px solid rgba(255,255,255,.1)!important;
+  border-radius:50%!important;
+}
+
+/* Post card polish */
+.post{border-bottom:1px solid rgba(255,255,255,.05);padding:14px 16px}
+.post .media img{border-radius:16px;max-height:360px;object-fit:cover;width:100%}
+
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1749,31 +1871,22 @@ function doAuth(){
   })();
 }
 
+
 function viewHome(){
-  const list=state.tab==='following'?feedFollowing():feedForYou();
-  return `<div class="top"><div class="top-row"><h1>Главная</h1>
-    <button class="icon" onclick="toggleTheme()"><svg viewBox="0 0 24 24">${state.theme==='dark'?I.sun:I.moon}</svg></button></div>
-    <div class="tabs">
-      <button class="tab ${state.tab==='forYou'?'on':''}" onclick="state.tab='forYou';render()">Для вас</button>
-      <button class="tab ${state.tab==='following'?'on':''}" onclick="state.tab='following';render()">Подписки</button>
-    </div></div>
-  <div class="story-row">
-    <div class="story-item" onclick="openComposer()">
-      <div class="story-ring"><div style="font-size:28px">＋</div></div>
-      <span>Ваш круг</span>
+  const tab=state.tab||'forYou';
+  let list=posts.slice();
+  if(tab==='following') list=list.filter(p=>p.author==='me'||(state.following&&state.following.has(p.author)));
+  // clan = verified / company for now
+  if(tab==='clan') list=list.filter(p=>{const a=userOf(p.author);return a&&(a.verified||a.role==='company'||a.premium)});
+  return `<div class="itd-feed-top">
+    <div class="itd-feed-tabs">
+      <button type="button" class="${tab==='forYou'?'on':''}" onclick="state.tab='forYou';render()">Для вас</button>
+      <button type="button" class="${tab==='following'?'on':''}" onclick="state.tab='following';render()">Подписки</button>
+      <button type="button" class="${tab==='clan'?'on':''}" onclick="state.tab='clan';render()">Клан</button>
     </div>
-    ${[USERS.me,...Object.values(USERS).filter(u=>u&&u.handle&&u.handle!==USERS.me.handle)].slice(0,12).map((u,i)=>`
-      <div class="story-item" onclick="openProfile('${u.handle==='me'?USERS.me.handle:u.handle}')">
-        <div class="story-ring ${i>3?'seen':''}"><div>${u.avatarPhoto?`<img class="av-photo" src="${u.avatarPhoto}" style="width:100%;height:100%;border-radius:50%;object-fit:cover">`:(u.emoji||'👤')}</div></div>
-        <span>${esc((u.name||u.handle||'').split(' ')[0])}</span>
-      </div>`).join('')}
+    <button type="button" class="search-btn" onclick="go('explore')"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">${I.search}</svg></button>
   </div>
-  <div class="composer-card" onclick="openComposer()">
-    ${av(USERS.me)}
-    <span>Что нового?</span>
-    <button class="btn-sm" style="margin-left:auto" onclick="event.stopPropagation();openComposer()">Пост</button>
-  </div>
-  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="empty"><b>Лента пока тихая</b>Нажмите + чтобы написать пост</div>`}`;
+  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="itd-empty">Пока нет постов — нажмите +</div>`}`;
 }
 
 function viewExplore(){
@@ -2138,58 +2251,57 @@ function viewBookmarks(){
 }
 
 
+
 function viewProfile(handle){
   const isMe=!handle||handle===USERS.me.handle||handle==='me';
   const u=isMe?USERS.me:userOf(handle);
   const key=isMe?'me':(u.handle||handle);
-  const list=posts.filter(p=>p.author===key||(isMe&&p.author==='me')||(!isMe&&p.author===u.handle));
-  const fol=isMe?state.following.size:(u.following||0);
-  const verified = u.verified || u.premium;
-  const avHtml = u.avatar && (u.avatar.startsWith('data:')||u.avatar.startsWith('http'))
+  const tab=state.profTab||'posts';
+  let list=posts.filter(p=>p.author===key||(isMe&&p.author==='me')||(!isMe&&p.author===u.handle));
+  if(tab==='liked' && isMe){
+    list=posts.filter(p=>state.liked && state.liked.has(p.id));
+  }
+  const fol=isMe?(state.following?state.following.size:0):(u.following||0);
+  const followers=u.followers||0;
+  const avInner = (u.avatar && (String(u.avatar).startsWith('data:')||String(u.avatar).startsWith('http')))
     ? `<img src="${u.avatar}" alt="">`
-    : `<div class="av lg" style="width:100%;height:100%;font-size:36px;display:grid;place-items:center;background:#333">${(u.name||'?')[0]}</div>`;
-  return `<div class="max-prof">
-  <div class="max-prof-hero" style="${u.banner?`background-image:url(${u.banner});background-size:cover;background-position:center`:''}">
-    <div class="top-tools">
-      <button onclick="go('home')" aria-label="меню"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M4 6h16v2H4zm0 5h16v2H4zm0 5h16v2H4z"/></svg></button>
-      <button onclick="toast('Ещё')" aria-label="ещё"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg></button>
-    </div>
-    <div class="max-prof-av">${avHtml}</div>
-    <div class="max-prof-name">${esc(u.name||'User')} ${verified?`<svg width="20" height="20" viewBox="0 0 24 24" fill="#3b82f6"><path d="M12 2l2.1 1.6 2.5-.2 1 2.3 2.3 1-.2 2.5L22 12l-1.6 2.1.2 2.5-2.3 1-1 2.3-2.5-.2L12 22l-2.1-1.6-2.5.2-1-2.3-2.3-1 .2-2.5L2 12l1.6-2.1-.2-2.5 2.3-1 1-2.3 2.5.2L12 2zm-1.3 12.3l5.7-5.7-1.4-1.4-4.3 4.3-2-2-1.4 1.4 3.4 3.4z"/></svg>`:''}</div>
-    <div class="max-prof-online"><svg width="12" height="12" viewBox="0 0 24 24" fill="#22c55e"><circle cx="12" cy="12" r="8"/></svg> в сети</div>
-    ${isMe?`<div class="max-prof-actions">
-      <button onclick="document.getElementById('avFile')?.click()||pickAvatar()"><svg viewBox="0 0 24 24"><path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/><path d="M19 8v3h3v2h-3v3h-2v-3h-3v-2h3V8h2z"/></svg>Выбрать фото</button>
-      <button onclick="openEdit()"><svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.8 9.9l-3.75-3.75L3 17.25zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.75 3.75L20.7 7z"/></svg>Изменить</button>
-      <button onclick="go('settings')"><svg viewBox="0 0 24 24"><path d="M19.1 12.9a7.5 7.5 0 000-1.8l2-1.6-2-3.4-2.4.8a7.4 7.4 0 00-1.5-1L15 3h-4l-.4 2.9a7.4 7.4 0 00-1.5 1l-2.4-.8-2 3.4 2 1.6a7.5 7.5 0 000 1.8l-2 1.6 2 3.4 2.4-.8a7.4 7.4 0 001.5 1L11 21h4l.4-2.9a7.4 7.4 0 001.5-1l2.4.8 2-3.4-2-1.6zM12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7z"/></svg>Настройки</button>
-    </div>`:`<div class="max-prof-actions" style="grid-template-columns:1fr 1fr">
-      <button onclick="startChat('${u.handle}')"><svg viewBox="0 0 24 24"><path d="M20 2H4a2 2 0 00-2 2v18l4-4h14a2 2 0 002-2V4a2 2 0 00-2-2z"/></svg>Написать</button>
-      <button onclick="follow('${u.handle}',this)">${state.following.has(u.handle)?'Вы читаете':'Подписаться'}</button>
-    </div>`}
-    <div class="max-pills">
-      <span>♪ TEN Radio</span>
-      <span>◆ Premium</span>
-    </div>
+    : (u.emoji||(u.name||'?')[0]||'👤');
+  const regLabel = u.createdAt ? new Date(u.createdAt).toLocaleDateString('ru',{month:'long',year:'numeric'}) : 'декабрь 2026 г.';
+  const menu = state.profMenu?`
+    <div class="itd-menu-bg" onclick="state.profMenu=false;render()"></div>
+    <div class="itd-menu">
+      <button type="button" onclick="state.profMenu=false;openEdit()"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.9l-3.75-3.75L3 17.25zM20.7 7c.4-.4.4-1 0-1.4l-2.3-2.3a1 1 0 00-1.4 0l-1.8 1.8 3.75 3.75L20.7 7z"/></svg>Редактировать профиль</button>
+      <button type="button" onclick="state.profMenu=false;go('settings')"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.1 2.9l1.5-1.1-1.6-2.8-1.9.6a7.4 7.4 0 00-1.7-1l-.2-2h-3.2l-.2 2a7.4 7.4 0 00-1.7 1l-1.9-.6-1.6 2.8 1.5 1.1a7.6 7.6 0 000 2l-1.5 1.1 1.6 2.8 1.9-.6c.5.4 1.1.8 1.7 1l.2 2h3.2l.2-2c.6-.2 1.2-.6 1.7-1l1.9.6 1.6-2.8-1.5-1.1a7.6 7.6 0 000-2z"/></svg>Настройки</button>
+      <button type="button" onclick="if(confirm('Выйти?')){state.session=null;localStorage.removeItem('ten_session');try{sbSignOut&&sbSignOut()}catch(e){};location.reload()}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M10 17l1.4-1.4L8.8 13H21v-2H8.8l2.6-2.6L10 7l-5 5 5 5zM3 5h8V3H3a2 2 0 00-2 2v14a2 2 0 002 2h8v-2H3V5z"/></svg>Выйти</button>
+    </div>`:'';
+  return `<div class="itd-prof">
+  <div class="itd-top-right">
+    <button type="button" onclick="go('notifs')" aria-label="уведомления"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 22c1.1 0 2-.9 2-2h-4a2 2 0 002 2zm6-6v-5c0-3.1-1.6-5.6-4.5-6.3V4a1.5 1.5 0 00-3 0v.7C7.6 5.4 6 8 6 11v5l-2 2v1h16v-1l-2-2z"/></svg></button>
   </div>
-  <div class="max-section">
-    <div class="max-section-title">Канал <span class="chip">${fmt(u.followers||list.length*3||0)} подписчиков</span></div>
-    ${list[0]?`<div class="max-chat-row" style="padding:8px 0" onclick="go('home')">
-      <div class="av-wrap">${av(u)}</div>
-      <div class="meta"><div class="row1"><b>${esc(u.name)}</b><span class="time">недавно</span></div>
-      <div class="prev">${esc((list[0].text||'').slice(0,80))}</div></div>
-    </div>`:`<div style="color:var(--muted);font-size:13px">Пока нет публикаций</div>`}
+  <div class="itd-banner ${u.banner?'has-img':''}" style="${u.banner?`background-image:url(${u.banner})`:''}"></div>
+  <div class="itd-av-wrap"><div class="itd-av">${avInner}<span class="online"></span></div></div>
+  <div class="itd-name">${esc(u.name||'User')}</div>
+  <div class="itd-handle">@${esc(u.handle||'')}</div>
+  <div class="itd-stats"><b>${fmt(followers)}</b> подписчиков · <b>${fmt(fol)}</b> подписок</div>
+  <div class="itd-actions">
+    ${isMe?`
+      <button type="button" class="pill" onclick="state.profMenu=!state.profMenu;render()"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M3 17.25V21h3.75L17.8 9.9l-3.75-3.75L3 17.25z"/></svg>Редактировать</button>
+      <button type="button" class="pill" onclick="cycleRole()">${u.role==='blogger'?'БЛОГЕР':u.role==='company'?'КОМПАНИЯ':'TEN'}</button>
+      <button type="button" class="icon-round" onclick="try{navigator.share&&navigator.share({title:'TEN',url:location.href})}catch(e){};toast('Профиль @'+USERS.me.handle)"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16a3 3 0 00-2.4 1.2L8.9 13.7a3.1 3.1 0 000-1.4l6.7-3.5A3 3 0 1015 6a3 3 0 00.1.8L8.4 10.3a3 3 0 100 3.4l6.7 3.5A3 3 0 1018 16z"/></svg></button>
+    `:`
+      <button type="button" class="pill" onclick="follow('${u.handle}',this)">${state.following&&state.following.has(u.handle)?'Вы читаете':'Подписаться'}</button>
+      <button type="button" class="pill" onclick="startChat('${u.handle}')">Написать</button>
+      <button type="button" class="icon-round" onclick="toast('@${esc(u.handle)}')"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M18 16a3 3 0 00-2.4 1.2L8.9 13.7a3.1 3.1 0 000-1.4l6.7-3.5A3 3 0 1015 6a3 3 0 00.1.8L8.4 10.3a3 3 0 100 3.4l6.7 3.5A3 3 0 1018 16z"/></svg></button>
+    `}
   </div>
-  <div class="max-section">
-    ${u.phone?`<div class="max-field"><div class="val">${esc(u.phone)}</div><div class="lab">Телефон</div></div>`:''}
-    ${u.bio?`<div class="max-field"><div class="val">"${esc(u.bio)}"</div><div class="lab">О себе</div></div>`:''}
-    <div class="max-field"><div class="val">@${esc(u.handle)}</div><div class="lab">Имя пользователя</div></div>
-    <div class="max-field"><div class="val">${fol} подписок · ${fmt(u.followers||0)} подписчиков</div><div class="lab">Статистика</div></div>
+  <div class="itd-reg">📅 Регистрация: ${esc(regLabel)}</div>
+  <div class="itd-tabs">
+    <button type="button" class="${tab==='posts'?'on':''}" onclick="state.profTab='posts';render()">Посты</button>
+    <button type="button" class="${tab==='liked'?'on':''}" onclick="state.profTab='liked';render()">Понравилось</button>
   </div>
-  <div class="max-tabs">
-    <button class="on">Публикации</button>
-    <button onclick="toast('Скоро')">Архив</button>
-    <button onclick="toast('Скоро')">Подарки</button>
-  </div>
-  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="empty"><b>Нет постов</b></div>`}
+  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="itd-empty">Нет постов</div>`}
+  ${menu}
 </div>`;
 }
 
@@ -2376,6 +2488,7 @@ function render(){ try{ if(window.__hideSplash && state.session) window.__hideSp
     fab.onclick=()=>openComposer(); document.body.appendChild(fab);
   }
   fab.style.display = (state.session && !['messages'].includes(state.view) && state.activeChat==null) ? 'grid' : 'none';
+  if(fab) fab.onclick=()=>openComposer();
   if(state.activeChat!=null) setTimeout(()=>{const el=$('#cmsgs');if(el)el.scrollTop=el.scrollHeight},30);
 }
 
@@ -2390,17 +2503,18 @@ function renderSide(){
 }
 
 
+
 function renderMob(){
   const m=$('#mob'); if(!m) return;
   if(!state.session){ m.innerHTML=''; m.classList.add('hide'); return; }
   m.classList.remove('hide');
   const items=[
-    ['home', I.home, 'Новости'],
+    ['home', I.home, 'Лента'],
     ['messages', I.mail, 'Чаты'],
-    ['settings', I.set, 'Настройки'],
+    ['settings', I.set, 'Ещё'],
     ['profile', I.user, 'Профиль'],
   ];
-  m.innerHTML=items.map(([v,ic,lab])=>`<button class="${state.view===v?'on':''}" onclick="if('${v}'==='profile'){state.profileHandle=null;go('profile')}else go('${v}')">
+  m.innerHTML=items.map(([v,ic,lab])=>`<button type="button" class="${state.view===v?'on':''}" onclick="if('${v}'==='profile'){state.profileHandle=null;state.profMenu=false;go('profile')}else go('${v}')">
       <svg viewBox="0 0 24 24">${ic}</svg><span>${lab}</span></button>`).join('');
 }
 
