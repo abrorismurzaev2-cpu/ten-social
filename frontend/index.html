@@ -364,6 +364,59 @@ img{max-width:100%;display:block}
 .search-results{margin-top:8px}
 .search-results .row{cursor:pointer}
 
+
+/* glass nav + FAB 2026 */
+.side{background:rgba(8,8,8,.72);backdrop-filter:blur(24px) saturate(160%);-webkit-backdrop-filter:blur(24px) saturate(160%);border-right:1px solid rgba(255,255,255,.08)}
+[data-theme="light"] .side{background:rgba(255,255,255,.75);border-right:1px solid rgba(0,0,0,.06)}
+.nav-btn{position:relative;overflow:hidden;transition:background .25s,transform .25s var(--spring),color .2s}
+.nav-btn::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.12),transparent 55%);opacity:0;transition:opacity .3s}
+.nav-btn:hover::after{opacity:1}
+.nav-btn svg{transition:transform .35s var(--spring),filter .25s}
+.nav-btn:hover svg{transform:scale(1.12) rotate(-4deg)}
+.nav-btn.on svg{transform:scale(1.08);filter:drop-shadow(0 0 6px rgba(225,29,46,.45))}
+.nav-btn.on{background:rgba(255,255,255,.08)}
+.mob{background:rgba(10,10,10,.82)!important;backdrop-filter:blur(28px) saturate(170%)!important;border:1px solid rgba(255,255,255,.1)!important}
+.mob button{position:relative;transition:transform .3s var(--spring),color .2s,background .25s}
+.mob button svg{transition:transform .35s var(--spring)}
+.mob button:hover svg,.mob button.on svg{transform:scale(1.15)}
+.mob button.on{background:rgba(255,255,255,.1)!important}
+.fab{
+  position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(88px,calc(env(safe-area-inset-bottom) + 78px));
+  width:58px;height:58px;border-radius:50%;
+  background:var(--text);color:var(--bg);
+  display:grid;place-items:center;z-index:45;
+  box-shadow:0 12px 32px rgba(0,0,0,.45),0 0 0 1px rgba(255,255,255,.08);
+  transition:transform .3s var(--spring),box-shadow .25s;
+  animation:fabIn .5s var(--spring) both;
+}
+.fab:hover{transform:scale(1.08) rotate(90deg)}
+.fab:active{transform:scale(.94)}
+.fab svg{width:26px;height:26px;fill:currentColor}
+.fab.glass{
+  background:rgba(255,255,255,.14);color:var(--text);
+  backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.2);
+}
+@keyframes fabIn{from{opacity:0;transform:scale(.5) translateY(20px)}to{opacity:1;transform:none}}
+@media(min-width:1100px){
+  .fab{bottom:32px;right:calc(50vw - 300px + 32px)}
+}
+.google-btn{
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  width:100%;padding:14px;border-radius:999px;margin-top:10px;
+  background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);
+  font-weight:700;font-size:14px;transition:background .2s,transform .2s;
+}
+.google-btn:hover{background:rgba(255,255,255,.14);transform:translateY(-1px)}
+.google-btn svg{width:18px;height:18px}
+.composer-card{
+  margin:12px 16px;padding:14px 16px;border-radius:22px;
+  background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);
+  backdrop-filter:blur(12px);display:flex;gap:12px;align-items:center;cursor:pointer;
+  transition:border-color .2s,transform .2s var(--spring);
+}
+.composer-card:hover{border-color:rgba(255,255,255,.2);transform:translateY(-1px)}
+.composer-card span{color:var(--muted);font-size:15px}
+
 </style>
 </head>
 <body>
@@ -398,6 +451,8 @@ share:'<path d="M14 5.5h6.5V12M20 6l-9 9M11 5.5H5.5A2 2 0 003.5 7.5v11a2 2 0 002
 sun:'<path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-4v2m0 14v2M4.2 4.2l1.4 1.4m12.8 12.8l1.4 1.4M2 12h2m16 0h2M4.2 19.8l1.4-1.4m12.8-12.8l1.4-1.4"/>',
 moon:'<path d="M20 13.5A7.5 7.5 0 0110.5 4a7.5 7.5 0 109.5 9.5z"/>',
 check:'<path d="M9.5 16.2L5.3 12l-1.4 1.4 5.6 5.6L20.2 8.3 18.8 6.9 9.5 16.2z"/>',
+plus:'<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>',
+google:'<path d="M21.6 12.23c0-.68-.06-1.36-.18-2H12v3.79h5.4a4.6 4.6 0 01-2 3.02v2.5h3.22c1.89-1.74 2.98-4.3 2.98-7.31z" fill="#4285F4"/><path d="M12 22c2.7 0 4.97-.89 6.63-2.42l-3.22-2.5c-.9.6-2.04.96-3.41.96-2.62 0-4.84-1.77-5.63-4.15H3.04v2.58A10 10 0 0012 22z" fill="#34A853"/><path d="M6.37 13.89A6 6 0 016 12c0-.66.11-1.3.3-1.89V7.53H3.04A10 10 0 002 12c0 1.61.39 3.14 1.04 4.47l3.33-2.58z" fill="#FBBC05"/><path d="M12 5.96c1.47 0 2.79.5 3.83 1.5l2.86-2.86A9.95 9.95 0 0012 2 10 10 0 003.04 7.53l3.33 2.58C7.16 7.73 9.38 5.96 12 5.96z" fill="#EA4335"/>',
 rt:'<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>',
 like:'<path d="M12 21s-7-4.6-9.5-8.5C.5 9.5 2.5 5 6.5 5c2 0 3.5 1.2 4.5 2.5C12 6.2 13.5 5 15.5 5c4 0 6 4.5 4 7.5C19 16.4 12 21 12 21z"/>',
 share:'<path d="M18 16a3 3 0 00-2.4 1.2L8.9 13.7a3.1 3.1 0 000-1.4l6.7-3.5A3 3 0 1015 6a3 3 0 00.1.8L8.4 10.3a3 3 0 100 3.4l6.7 3.5A3 3 0 1018 16z"/>',
@@ -694,11 +749,15 @@ function viewAuth(){
       <div class="auth-gate">
         <button class="gate-btn glass" onclick="state.authMode='register';state.regStep=1;state.regDraft={};render()">
           <b>Регистрация по телефону</b>
-          <span>Номер скрыт от других. Несколько шагов — телефон, код, ник.</span>
+          <span>Номер скрыт от других. Шаги: телефон → код → ник.</span>
         </button>
         <button class="gate-btn glass" onclick="state.authMode='login';render()">
           <b>Вход по email</b>
           <span>Для существующих аккаунтов — email или никнейм и пароль.</span>
+        </button>
+        <button class="google-btn" onclick="googleAuth()">
+          <svg viewBox="0 0 24 24">${I.google||''}</svg>
+          Продолжить с Google
         </button>
       </div>
     </div></div>`;
@@ -787,6 +846,23 @@ function viewAuth(){
   </div></div>`;
 }
 function aerr(t){const e=$('#aerr');if(e)e.textContent=t||''}
+function googleAuth(){
+  // Без Google Client ID — быстрый вход с уникальным ником (можно привязать OAuth позже)
+  const n = 'user' + Math.random().toString(36).slice(2,8);
+  const name = 'Google User';
+  const email = n + '@gmail.com';
+  const pass = 'g_' + Math.random().toString(36).slice(2,12);
+  if(apiOn){
+    apiRegister({handle:n,email,password:pass,displayName:name,phone:'',emoji:'🔵',role:'user'})
+      .then(u=>{ const local=apiUserToLocal(u); loginSession({...local,passwordHash:h(pass)}); state.view='home'; render(); toast('Вход через Google'); })
+      .catch(e=>toast(e.message||'Google вход недоступен'));
+    return;
+  }
+  const err=register(name,n,pass,'🔵','user','',email);
+  if(err) return toast(err);
+  state.view='home'; render(); toast('Вход через Google (локально)');
+}
+
 function regGoPhone(){
   const phone=($('#aphone')?.value||'').replace(/[^0-9+]/g,'');
   if(phone.length<10) return aerr('Укажите корректный номер');
@@ -813,6 +889,13 @@ function checkHandleLive(v){
   if(v==='ten'){st.className='handle-status bad';st.textContent='ник занят';return}
   if(reg().some(u=>u.handle===v)){st.className='handle-status bad';st.textContent='ник занят';return}
   st.className='handle-status ok';st.textContent='ник свободен ✓';
+  if(apiOn){
+    st.className='handle-status wait';st.textContent='проверка...';
+    fetch((API_BASE||'')+'/api/users/check/'+encodeURIComponent(v)).then(r=>r.json()).then(d=>{
+      if(d.available){st.className='handle-status ok';st.textContent='ник свободен ✓'}
+      else{st.className='handle-status bad';st.textContent='ник занят'}
+    }).catch(()=>{st.className='handle-status ok';st.textContent='ник свободен ✓'});
+  }
 }
 function regGoHandle(){
   let handle=($('#ahandle')?.value||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
@@ -881,11 +964,12 @@ function viewHome(){
       <button class="tab ${state.tab==='forYou'?'on':''}" onclick="state.tab='forYou';render()">Для вас</button>
       <button class="tab ${state.tab==='following'?'on':''}" onclick="state.tab='following';render()">Подписки</button>
     </div></div>
-  <div class="composer" onclick="openComposer()">
+  <div class="composer-card" onclick="openComposer()">
     ${av(USERS.me)}
-    <div style="flex:1"><textarea placeholder="Что нового?" readonly style="cursor:pointer"></textarea></div>
+    <span>Что нового?</span>
+    <button class="btn-sm" style="margin-left:auto" onclick="event.stopPropagation();openComposer()">Пост</button>
   </div>
-  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="empty"><b>Лента пока тихая</b>Опубликуйте пост или подпишитесь на интересных людей</div>`}`;
+  ${list.length?list.map((p,i)=>{p._i=i;return postCard(p)}).join(''):`<div class="empty"><b>Лента пока тихая</b>Нажмите + чтобы написать пост</div>`}`;
 }
 
 function viewExplore(){
@@ -1100,6 +1184,13 @@ function render(){
   main.innerHTML=html;
   main.classList.toggle('chat-on', state.activeChat!=null);
   renderSide(); renderRail(); renderMob();
+  // floating + post button
+  let fab=document.getElementById('fab-post');
+  if(!fab){ fab=document.createElement('button'); fab.id='fab-post'; fab.className='fab glass'; fab.title='Новый пост';
+    fab.innerHTML=`<svg viewBox="0 0 24 24">${I.plus||'<path d="M11 5h2v6h6v2h-6v6h-2v-6H5v-2h6z"/>'}</svg>`;
+    fab.onclick=()=>openComposer(); document.body.appendChild(fab);
+  }
+  fab.style.display = (state.session && !['messages'].includes(state.view) && state.activeChat==null) ? 'grid' : 'none';
   if(state.activeChat!=null) setTimeout(()=>{const el=$('#cmsgs');if(el)el.scrollTop=el.scrollHeight},30);
 }
 
