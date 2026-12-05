@@ -418,6 +418,7 @@ img{max-width:100%;display:block}
 .composer-card span{color:var(--muted);font-size:15px}
 
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
 <div id="boot"><div style="text-align:center"><div class="boot-mark">TEN</div><div class="boot-bar"><i></i></div></div></div>
@@ -465,6 +466,134 @@ moon:'<path d="M12 3a9 9 0 109 9c0-4.97-4.03-9-9-9z"/>',
 check:'<path d="M9 16.2L4.8 12l-1.4 1.4L9 19 21 7l-1.4-1.4L9 16.2z"/>'
 };
 
+
+
+/* ========== Supabase ========== */
+const SB_URL = 'https://nmpzqzrnicjjqlmdngrj.supabase.co';
+const SB_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5tcHpxenJuaWNqanFsbWRuZ3JqIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTEwMjE5MjQsImV4cCI6MjEwNjU5NzkyNH0.4LnDAvJbgF-tdjkF4auq_4hVldNbqMnHaZPHyhP-3R0';
+const sb = (window.supabase && window.supabase.createClient)
+  ? window.supabase.createClient(SB_URL, SB_ANON, { auth: { persistSession: true, autoRefreshToken: true } })
+  : null;
+let sbOn = !!sb, sbUser = null, sbProfile = null;
+
+async function sbReady(){
+  if(!sb) return false;
+  try{
+    const { data: { session } } = await sb.auth.getSession();
+    if(session?.user){ sbUser = session.user; await sbLoadProfile(); }
+    return true;
+  }catch(e){ console.warn(e); return false; }
+}
+async function sbLoadProfile(){
+  if(!sbUser) return null;
+  const { data } = await sb.from('profiles').select('*').eq('id', sbUser.id).maybeSingle();
+  sbProfile = data; return data;
+}
+function sbToLocal(prof){
+  if(!prof) return null;
+  return { id:prof.id, name:prof.display_name||prof.handle, handle:prof.handle, emoji:prof.emoji||'🔥',
+    role:prof.role||'user', verified:!!prof.is_verified, premium:!!prof.is_premium, bio:prof.bio||'',
+    followers:prof.followers_count||0, following:prof.following_count||0, banner:prof.banner_url||'',
+    bannerVideo:'', avatarPhoto:prof.avatar_url||'', aura:prof.aura||'', phone:'', email:sbUser?.email||'' };
+}
+async function sbSignUp({ email, password, handle, name, phone, emoji, role }){
+  const { data, error } = await sb.auth.signUp({ email, password, options:{ data:{ handle, display_name:name, phone:phone||'', emoji:emoji||'🔥', role:role||'user' } } });
+  if(error) throw error;
+  sbUser = data.user;
+  if(sbUser){
+    await sb.from('profiles').upsert({ id:sbUser.id, handle, display_name:name, emoji:emoji||'🔥', phone:phone||'', role: role==='blogger'?'blogger':'user' });
+    await sbLoadProfile();
+  }
+  return data;
+}
+async function sbSignIn(email, password){
+  if(!email.includes('@')) throw new Error('Для облачного входа укажите email');
+  const { data, error } = await sb.auth.signInWithPassword({ email, password });
+  if(error) throw error;
+  sbUser = data.user; await sbLoadProfile(); return data;
+}
+async function sbSignOut(){ await sb.auth.signOut(); sbUser=null; sbProfile=null; }
+async function sbHandleFree(h){
+  try{
+    const { data, error } = await sb.rpc('is_handle_available', { h });
+    if(!error) return !!data;
+  }catch{}
+  const q = await sb.from('profiles').select('handle').ilike('handle', h).maybeSingle();
+  return !q.data;
+}
+async function sbLoadPosts(){
+  const { data, error } = await sb.from('posts')
+    .select('id,text,image_url,like_count,repost_count,reply_count,created_at, author:profiles!author_id(id,handle,display_name,emoji,is_verified,avatar_url)')
+    .order('created_at', { ascending:false }).limit(50);
+  if(error) throw error;
+  const ids = (data||[]).map(p=>p.id);
+  let liked = new Set();
+  if(sbUser && ids.length){
+    const { data: likes } = await sb.from('likes').select('post_id').eq('user_id', sbUser.id).in('post_id', ids);
+    liked = new Set((likes||[]).map(l=>l.post_id));
+  }
+  let commentsBy = {};
+  if(ids.length){
+    const { data: cms } = await sb.from('comments')
+      .select('id,post_id,text,created_at, author:profiles!author_id(handle,display_name,emoji)')
+      .in('post_id', ids).order('created_at', { ascending:true });
+    (cms||[]).forEach(c=>{
+      (commentsBy[c.post_id]||(commentsBy[c.post_id]=[])).push({ id:c.id, text:c.text, user:c.author?.handle, name:c.author?.display_name, handle:c.author?.handle, time:0 });
+    });
+  }
+  posts = (data||[]).map(p=>{
+    const a = p.author||{};
+    const mine = sbProfile && a.handle === sbProfile.handle;
+    if(a.handle && !USERS[a.handle] && !mine){
+      USERS[a.handle] = { handle:a.handle, name:a.display_name||a.handle, emoji:a.emoji||'👤', verified:!!a.is_verified, avatarPhoto:a.avatar_url||'', role:'user', bio:'', followers:0, following:0 };
+    }
+    return { id:p.id, author: mine?'me':(a.handle||'unknown'), text:p.text||'', image:p.image_url||null,
+      likes:p.like_count||0, reposts:p.repost_count||0, comments:commentsBy[p.id]||[],
+      createdAt:p.created_at?Date.parse(p.created_at):Date.now(), time:0 };
+  });
+  state.liked = liked;
+}
+async function sbUploadDataUrl(dataUrl, folder){
+  if(!dataUrl?.startsWith('data:')||!sbUser) return null;
+  const m = dataUrl.match(/^data:([^;]+);base64,(.+)$/); if(!m) return null;
+  const mime=m[1], bin=Uint8Array.from(atob(m[2]), c=>c.charCodeAt(0));
+  const ext = mime.includes('png')?'png':mime.includes('webp')?'webp':mime.includes('gif')?'gif':'jpg';
+  const path = `${sbUser.id}/${folder}/${Date.now()}.${ext}`;
+  const { error } = await sb.storage.from('media').upload(path, bin, { contentType:mime, upsert:true });
+  if(error) throw error;
+  return sb.storage.from('media').getPublicUrl(path).data.publicUrl;
+}
+async function sbCreatePost(text, imageDataUrl){
+  let image_url = imageDataUrl ? await sbUploadDataUrl(imageDataUrl, 'posts') : null;
+  const { data, error } = await sb.from('posts').insert({ author_id:sbUser.id, text:text||'', image_url }).select('id,text,image_url,like_count,created_at').single();
+  if(error) throw error; return data;
+}
+async function sbToggleLike(postId){
+  const has = state.liked.has(postId);
+  const p = posts.find(x=>String(x.id)===String(postId));
+  if(has){
+    await sb.from('likes').delete().eq('user_id', sbUser.id).eq('post_id', postId);
+    const n = Math.max(0,(p?.likes||1)-1);
+    await sb.from('posts').update({ like_count:n }).eq('id', postId);
+    return { liked:false, likes:n };
+  }
+  await sb.from('likes').insert({ user_id:sbUser.id, post_id:postId });
+  const n = (p?.likes||0)+1;
+  await sb.from('posts').update({ like_count:n }).eq('id', postId);
+  return { liked:true, likes:n };
+}
+async function sbAddComment(postId, text){
+  const { data, error } = await sb.from('comments').insert({ post_id:postId, author_id:sbUser.id, text }).select('id,text').single();
+  if(error) throw error;
+  const p = posts.find(x=>String(x.id)===String(postId));
+  await sb.from('posts').update({ reply_count:(p?.comments?.length||0)+1 }).eq('id', postId);
+  return data;
+}
+async function sbUpdateProfile(patch){
+  const { error } = await sb.from('profiles').update(patch).eq('id', sbUser.id);
+  if(error) throw error; await sbLoadProfile();
+}
+/* ========== end Supabase ========== */
 
 /* ========== API bridge (shared posts/likes/comments/messages) ========== */
 const API_BASE = (location.port === '3000' || location.hostname === 'localhost')
@@ -630,7 +759,7 @@ function login(ident,pass){
   if(!u||u.passwordHash!==h(pass)) return 'Неверный email/ник или пароль';
   loginSession(u); return null;
 }
-function logout(){ state.session=null; localStorage.removeItem('ten_sess_v5'); USERS={}; render() }
+function logout(){ state.session=null; localStorage.removeItem('ten_sess_v5'); USERS={}; if(sbOn) sbSignOut().catch(()=>{}); render() }
 function restore(){
   try{
     const s=JSON.parse(localStorage.getItem('ten_sess_v5')||'null');
@@ -889,12 +1018,15 @@ function checkHandleLive(v){
   if(v==='ten'){st.className='handle-status bad';st.textContent='ник занят';return}
   if(reg().some(u=>u.handle===v)){st.className='handle-status bad';st.textContent='ник занят';return}
   st.className='handle-status ok';st.textContent='ник свободен ✓';
-  if(apiOn){
+  if(sbOn){
+    st.className='handle-status wait';st.textContent='проверка...';
+    sbHandleFree(v).then(ok=>{ st.className=ok?'handle-status ok':'handle-status bad'; st.textContent=ok?'ник свободен ✓':'ник занят'; }).catch(()=>{});
+  } else if(apiOn){
     st.className='handle-status wait';st.textContent='проверка...';
     fetch((API_BASE||'')+'/api/users/check/'+encodeURIComponent(v)).then(r=>r.json()).then(d=>{
       if(d.available){st.className='handle-status ok';st.textContent='ник свободен ✓'}
       else{st.className='handle-status bad';st.textContent='ник занят'}
-    }).catch(()=>{st.className='handle-status ok';st.textContent='ник свободен ✓'});
+    }).catch(()=>{});
   }
 }
 function regGoHandle(){
@@ -915,20 +1047,23 @@ function regFinish(){
   if(!pass||pass.length<6) return aerr('Пароль от 6 символов');
   (async()=>{
     try{
-      if(apiOn){
+      if(sbOn){
+        await sbSignUp({email,password:pass,handle:d.handle,name:d.name,phone:d.phone,emoji:state.emojiPick,role});
+        const local=sbToLocal(sbProfile)||{name:d.name,handle:d.handle,emoji:state.emojiPick,role,verified:false,premium:false,bio:'',followers:0,following:0,banner:'',avatarPhoto:'',email};
+        loginSession({...local,passwordHash:h(pass)});
+        try{ await sbLoadPosts(); }catch(e){console.warn(e)}
+      } else if(apiOn){
         const u=await apiRegister({handle:d.handle,email,password:pass,displayName:d.name,phone:d.phone,emoji:state.emojiPick,role});
         const local=apiUserToLocal(u);
         const list=reg();
-        if(!list.some(x=>x.handle===local.handle)){
-          list.push({...local,passwordHash:h(pass),phone:d.phone||''}); saveReg(list);
-        }
+        if(!list.some(x=>x.handle===local.handle)){ list.push({...local,passwordHash:h(pass),phone:d.phone||''}); saveReg(list); }
         loginSession({...local,passwordHash:h(pass)});
+        try{ await apiLoadFeed('forYou'); }catch(e){}
       } else {
         const err=register(d.name,d.handle,pass,state.emojiPick,role,d.phone,email);
         if(err) return aerr(err);
       }
       state.regDraft={}; state.regStep=1; state.view='home';
-      if(apiOn) try{ await apiLoadFeed('forYou'); }catch(e){}
       render(); toast('Добро пожаловать в TEN');
     }catch(e){ aerr(e.message||'Ошибка регистрации'); }
   })();
@@ -937,14 +1072,17 @@ function doAuth(){
   const ident=$('#ahandle')?.value; const pass=$('#apass')?.value;
   (async()=>{
     try{
-      if(apiOn){
+      if(sbOn && ident && String(ident).includes('@')){
+        await sbSignIn(ident, pass);
+        const local=sbToLocal(sbProfile);
+        if(!local) throw new Error('Профиль не найден');
+        loginSession({...local,passwordHash:h(pass)});
+        try{ await sbLoadPosts(); }catch(e){console.warn(e)}
+      } else if(apiOn){
         const u=await apiLogin(ident,pass);
         const local=apiUserToLocal(u);
-        // mirror locally
         const list=reg();
-        if(!list.some(x=>x.handle===local.handle)){
-          list.push({...local,passwordHash:h(pass)}); saveReg(list);
-        }
+        if(!list.some(x=>x.handle===local.handle)){ list.push({...local,passwordHash:h(pass)}); saveReg(list); }
         loginSession({...local,passwordHash:h(pass)});
         try{ await apiLoadFeed('forYou'); }catch(e){}
       } else {
@@ -1229,6 +1367,13 @@ function cycleRole(){
   saveAll(); render(); toast(USERS.me.role==='blogger'?'Роль: блогер — доступна аналитика':'Роль: пользователь');
 }
 function togLike(id,e){e?.stopPropagation();const p=posts.find(x=>String(x.id)===String(id));if(!p)return;
+  if(sbOn&&sbUser){
+    sbToggleLike(p.id).then(r=>{
+      if(r.liked){state.liked.add(p.id);p.likes=r.likes}else{state.liked.delete(p.id);p.likes=r.likes}
+      saveAll();render();
+    }).catch(()=>toast('Не удалось лайкнуть'));
+    return;
+  }
   if(apiOn&&apiToken){
     apiLike(p.id).then(r=>{
       if(r.liked){state.liked.add(p.id);p.likes=r.likes}else{state.liked.delete(p.id);p.likes=r.likes}
@@ -1296,7 +1441,22 @@ function attach(){
 }
 function submitPost(){
   const text=($('#ctext').value||'').trim();
-  if((!text&&!state.composerImg)||text.length>280)return;
+  const maxLen=(USERS.me&&USERS.me.premium)?4000:280;
+  if((!text&&!state.composerImg)||text.length>maxLen)return;
+  if(sbOn&&sbUser){
+    sbCreatePost(text, state.composerImg).then(p=>{
+      posts.unshift({id:p.id,author:'me',text:p.text||text,image:p.image_url||state.composerImg,time:0,likes:0,reposts:0,comments:[],createdAt:Date.now()});
+      closeComposer(); state.view='home'; state.tab='forYou'; saveAll(); render(); toast('Опубликовано в облако');
+    }).catch(e=>toast(e.message||'Ошибка публикации'));
+    return;
+  }
+  if(typeof apiOn!=='undefined'&&apiOn&&apiToken){
+    apiCreatePost(text, state.composerImg).then(p=>{
+      posts.unshift({id:p.id,author:'me',text:p.text,image:p.image,time:0,likes:0,reposts:0,comments:[],createdAt:Date.now()});
+      closeComposer(); state.view='home'; state.tab='forYou'; saveAll(); render(); toast('Опубликовано');
+    }).catch(e=>toast(e.message||'Ошибка публикации'));
+    return;
+  }
   posts.unshift({id:Date.now(),author:'me',text,image:state.composerImg,time:0,likes:0,reposts:0,comments:[],createdAt:Date.now()});
   closeComposer(); state.view='home'; state.tab='forYou'; saveAll(); render(); toast('Опубликовано');
 }
@@ -1325,6 +1485,13 @@ function sendCmt(id){
   const inp=$('#cmt'); if(!inp)return; const t=inp.value.trim(); if(!t)return;
   const p=posts.find(x=>String(x.id)===String(id)); if(!p)return;
   if(!p.comments)p.comments=[];
+  if(sbOn&&sbUser){
+    sbAddComment(p.id,t).then(()=>{
+      p.comments.push({user:'me',name:USERS.me.name,handle:USERS.me.handle,text:t,time:0});
+      saveAll(); openThread(id); toast('Комментарий в облаке');
+    }).catch(e=>toast(e.message||'Ошибка'));
+    return;
+  }
   if(apiOn&&apiToken){
     apiComment(p.id,t).then(r=>{
       const cm=r.comment;
@@ -1359,7 +1526,16 @@ function readFileAsData(file,cb,maxMB=3){
 }
 function pickAvatar(){
   const i=document.createElement('input'); i.type='file'; i.accept='image/*';
-  i.onchange=()=>readFileAsData(i.files[0],url=>{USERS.me.avatarPhoto=url;saveAll();render();toast('Аватар обновлён')});
+  i.onchange=()=>readFileAsData(i.files[0],async url=>{
+    USERS.me.avatarPhoto=url; saveAll(); render();
+    if(sbOn&&sbUser){
+      try{
+        const publicUrl=await sbUploadDataUrl(url,'avatars');
+        if(publicUrl){ await sbUpdateProfile({avatar_url:publicUrl}); USERS.me.avatarPhoto=publicUrl; saveAll(); }
+        toast('Аватар в облаке');
+      }catch(e){ toast('Аватар локально'); }
+    } else toast('Аватар обновлён');
+  });
   i.click();
 }
 function clearAvatar(){USERS.me.avatarPhoto='';saveAll();render();toast('Снова эмодзи')}
@@ -1368,10 +1544,17 @@ function pickBanner(){
   i.onchange=()=>{
     const f=i.files[0]; if(!f)return;
     const isVid=f.type.startsWith('video');
-    readFileAsData(f,url=>{
+    readFileAsData(f,async url=>{
       if(isVid){USERS.me.bannerVideo=url;USERS.me.banner=''}
       else{USERS.me.banner=url;USERS.me.bannerVideo=''}
-      saveAll();render();toast(isVid?'Видео-фон установлен':'Фон обновлён');
+      saveAll();render();
+      if(sbOn&&sbUser&&!isVid){
+        try{
+          const publicUrl=await sbUploadDataUrl(url,'banners');
+          if(publicUrl){ await sbUpdateProfile({banner_url:publicUrl}); USERS.me.banner=publicUrl; saveAll(); }
+          toast('Фон в облаке');
+        }catch(e){ toast('Фон локально'); }
+      } else toast(isVid?'Видео-фон установлен':'Фон обновлён');
     }, isVid?8:4);
   };
   i.click();
@@ -1429,20 +1612,18 @@ if(!posts.length){
 }
 restore();
 (async()=>{
-  await detectApi();
-  if(apiOn){
-    console.log('TEN API online');
-    if(apiToken){
+  await sbReady();
+  if(sbOn && sbUser && sbProfile){
+    console.log('TEN Supabase online');
+    loginSession({...sbToLocal(sbProfile), passwordHash:'sb'});
+    try{ await sbLoadPosts(); }catch(e){console.warn(e)}
+  } else {
+    await detectApi();
+    if(apiOn && apiToken){
       try{
         const me=await api('/api/me');
-        const local=apiUserToLocal(me.user);
-        loginSession({...local,passwordHash:'api'});
+        loginSession({...apiUserToLocal(me.user), passwordHash:'api'});
         await apiLoadFeed('forYou');
-        // load conversations list
-        try{
-          const cv=await apiConversations();
-          chats=(cv.conversations||[]).map(x=>({id:x.id,user:x.peer.handle,messages:x.lastMessage?[{from:x.fromMe?'me':'them',text:x.lastMessage,time:x.lastAt}]:[]}));
-        }catch{}
       }catch{ apiToken=''; localStorage.removeItem('ten_api_token'); }
     }
   }
