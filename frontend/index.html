@@ -202,8 +202,8 @@ img{max-width:100%;display:block}
 .cover{height:168px;background:linear-gradient(135deg,#111 0%,#1a1a1a 40%,#000 100%);position:relative;overflow:hidden}
 .cover::after{content:'';position:absolute;inset:0;background:radial-gradient(circle at 70% 30%,rgba(225,29,46,.25),transparent 55%)}
 
-.cover-edit{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.5);color:#fff;font-size:12px;font-weight:600;padding:6px 12px;border-radius:var(--pill)}
-.prof-av{padding:0 16px;margin-top:-44px;display:flex;justify-content:space-between;align-items:flex-end}
+.cover-edit{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.55);backdrop-filter:blur(8px);color:#fff;font-size:12px;font-weight:600;padding:8px 14px;border-radius:var(--pill);cursor:pointer;border:1px solid rgba(255,255,255,.15)}
+.prof-av{padding:0 16px;margin-top:-44px;display:flex;justify-content:center;align-items:flex-end;flex-direction:column;align-items:center;gap:10px}
 .prof-info{padding:12px 16px 8px}
 .prof-info h2{font-size:22px;font-weight:900;display:flex;align-items:center;gap:6px}
 .prof-info .h{color:var(--muted);font-size:14px}
@@ -303,6 +303,67 @@ img{max-width:100%;display:block}
 .sub-plan li::before{content:"✓";color:var(--acc);font-weight:800}
 .badge-prem{display:inline-flex;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--acc);color:#fff}
 
+
+/* glass + multi-step auth */
+.glass{
+  background:rgba(255,255,255,.06);
+  border:1px solid rgba(255,255,255,.12);
+  backdrop-filter:blur(18px) saturate(140%);
+  -webkit-backdrop-filter:blur(18px) saturate(140%);
+  box-shadow:0 8px 32px rgba(0,0,0,.35), inset 0 1px 0 rgba(255,255,255,.08);
+}
+[data-theme="light"] .glass{
+  background:rgba(255,255,255,.55);
+  border:1px solid rgba(0,0,0,.08);
+  box-shadow:0 8px 28px rgba(0,0,0,.08), inset 0 1px 0 rgba(255,255,255,.7);
+}
+.cta.glass-cta, .gate-btn.glass, .btn-sm.glass{
+  background:rgba(255,255,255,.1);
+  border:1px solid rgba(255,255,255,.18);
+  backdrop-filter:blur(14px);
+  color:var(--text);
+  box-shadow:0 6px 24px rgba(0,0,0,.25), inset 0 1px 0 rgba(255,255,255,.1);
+}
+.cta.glass-cta:hover{background:rgba(255,255,255,.16);transform:translateY(-1px)}
+.cta.solid-cta{background:var(--text);color:var(--bg)}
+.auth{background:
+  radial-gradient(ellipse 90% 60% at 20% -10%,rgba(225,29,46,.22),transparent 55%),
+  radial-gradient(ellipse 70% 50% at 90% 110%,rgba(255,255,255,.06),transparent 50%),
+  var(--bg)}
+.auth-card.glass{
+  background:rgba(12,12,12,.55);
+  border:1px solid rgba(255,255,255,.1);
+  backdrop-filter:blur(22px) saturate(150%);
+  -webkit-backdrop-filter:blur(22px) saturate(150%);
+}
+[data-theme="light"] .auth-card.glass{background:rgba(255,255,255,.7)}
+.auth-card{animation:authIn .55s var(--spring) both}
+.auth-step{animation:stepIn .4s var(--ease) both}
+@keyframes authIn{from{opacity:0;transform:translateY(18px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes stepIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+.step-dots{display:flex;gap:8px;justify-content:center;margin:6px 0 16px}
+.step-dots i{width:8px;height:8px;border-radius:50%;background:var(--line);display:block;transition:.25s}
+.step-dots i.on{background:var(--acc);transform:scale(1.2)}
+.step-dots i.done{background:var(--text)}
+.code-row{display:flex;gap:10px;justify-content:center;margin:12px 0}
+.code-row input{width:48px;height:56px;text-align:center;font-size:22px;font-weight:800;border-radius:14px;border:1px solid var(--line);background:var(--elev)}
+.code-row input:focus{border-color:var(--text);outline:none}
+.handle-status{font-size:12px;margin-top:6px;min-height:16px}
+.handle-status.ok{color:#4ade80}
+.handle-status.bad{color:var(--acc)}
+.handle-status.wait{color:var(--muted)}
+.prof-head{position:relative}
+.prof-av-center{display:flex;flex-direction:column;align-items:center;margin-top:-52px;padding:0 16px;position:relative;z-index:2}
+.prof-av-center .av.lg{width:104px;height:104px;font-size:48px;border-width:4px}
+.prof-actions{display:flex;gap:8px;justify-content:center;margin-top:12px;flex-wrap:wrap}
+.prof-info.center{text-align:center;padding-top:8px}
+.prof-info.center h2{justify-content:center}
+.prof-info.center .stats{justify-content:center}
+.nav-btn svg,.icon svg,.mob button svg{transition:transform .22s var(--spring)}
+.nav-btn:hover svg,.icon:hover svg{transform:scale(1.08)}
+.search-results{margin-top:8px}
+.search-results .row{cursor:pointer}
+
 </style>
 </head>
 <body>
@@ -321,16 +382,22 @@ const OPS_LOGIN='ten_ops_root';
 const OPS_PASS='Tx9#mK2$vL8qR4nW!2010';
 let opsOn=sessionStorage.getItem('ten_ops')==='1';
 
-const I={star:'<path d="M12 2l2.9 6.3 6.9.8-5.1 4.7 1.4 6.8L12 17.5 5.9 20.6l1.4-6.8L2.2 9.1l6.9-.8L12 2z"/>',
-home:'<path d="M12 3L2 12h3v8h6v-5h2v5h6v-8h3L12 3z"/>',
-search:'<path d="M10.5 3a7.5 7.5 0 015.95 12.07l4.24 4.24-1.41 1.41-4.24-4.24A7.5 7.5 0 1110.5 3zm0 2a5.5 5.5 0 100 11 5.5 5.5 0 000-11z"/>',
-bell:'<path d="M12 22a2 2 0 002-2h-4a2 2 0 002 2zm6-6V11a6 6 0 00-5-5.91V4a1 1 0 10-2 0v1.09A6 6 0 006 11v5l-2 2v1h16v-1l-2-2z"/>',
-mail:'<path d="M20 4H4a2 2 0 00-2 2v12a2 2 0 002 2h16a2 2 0 002-2V6a2 2 0 00-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z"/>',
-bm:'<path d="M6 4a2 2 0 012-2h8a2 2 0 012 2v16l-6-4-6 4V4z"/>',
-user:'<path d="M12 12a4 4 0 100-8 4 4 0 000 8zm0 2c-4 0-8 2-8 4v2h16v-2c0-2-4-4-8-4z"/>',
-set:'<path d="M12 15.5A3.5 3.5 0 1112 8.5a3.5 3.5 0 010 7zM19.4 13a7.5 7.5 0 000-2l1.7-1.3-1.5-2.6-2 .8a7.2 7.2 0 00-1.7-1l-.3-2.1h-3l-.3 2.1a7.2 7.2 0 00-1.7 1l-2-.8-1.5 2.6L4.6 11a7.5 7.5 0 000 2l-1.7 1.3 1.5 2.6 2-.8c.5.4 1.1.8 1.7 1l.3 2.1h3l.3-2.1c.6-.2 1.2-.6 1.7-1l2 .8 1.5-2.6L19.4 13z"/>',
-chart:'<path d="M4 19h16v2H2V3h2v16zm4-2v-6h3v6H8zm5 0V8h3v9h-3zm5 0v-4h3v4h-3z"/>',
-reply:'<path d="M10 9V5l-7 7 7 7v-4.1c5 0 8.5 1.6 11 5.1-1-5-4-10-11-11z"/>',
+const I={star:'<path d="M12 2.5l2.6 5.7 6.2.7-4.6 4.2 1.3 6.1L12 16.2 6.5 19.2l1.3-6.1L3.2 8.9l6.2-.7L12 2.5z"/>',
+home:'<path d="M3 11.5L12 4l9 7.5V20a1 1 0 01-1 1h-5v-6H9v6H4a1 1 0 01-1-1v-8.5z"/>',
+search:'<path d="M11 3.5a7.5 7.5 0 015.9 12.15l3.7 3.7-1.4 1.4-3.7-3.7A7.5 7.5 0 1111 3.5zm0 2a5.5 5.5 0 100 11 5.5 5.5 0 000-11z"/>',
+bell:'<path d="M12 3a6 6 0 00-6 6v3.2L4.3 15.5A1 1 0 005.1 17h13.8a1 1 0 00.8-1.5L18 12.2V9a6 6 0 00-6-6zm-1.5 16h3a1.5 1.5 0 11-3 0z"/>',
+mail:'<path d="M3.5 6.5A2 2 0 015.5 4.5h13a2 2 0 012 2v11a2 2 0 01-2 2h-13a2 2 0 01-2-2v-11zm1.2.5l7.3 5.1 7.3-5.1"/>',
+bm:'<path d="M7 3.5h10a1.5 1.5 0 011.5 1.5v15.2l-6.5-4.1-6.5 4.1V5A1.5 1.5 0 017 3.5z"/>',
+user:'<path d="M12 3.5a4.2 4.2 0 110 8.4 4.2 4.2 0 010-8.4zM4.5 19.5c0-3.4 3.4-5.5 7.5-5.5s7.5 2.1 7.5 5.5v1H4.5v-1z"/>',
+set:'<path d="M12 8.5a3.5 3.5 0 100 7 3.5 3.5 0 000-7zm8.1 2.9l1.5-1.1-1.6-2.8-1.9.6a7.4 7.4 0 00-1.7-1l-.2-2h-3.2l-.2 2a7.4 7.4 0 00-1.7 1l-1.9-.6-1.6 2.8 1.5 1.1a7.6 7.6 0 000 2l-1.5 1.1 1.6 2.8 1.9-.6c.5.4 1.1.8 1.7 1l.2 2h3.2l.2-2c.6-.2 1.2-.6 1.7-1l1.9.6 1.6-2.8-1.5-1.1a7.6 7.6 0 000-2z"/>',
+chart:'<path d="M4 19.5h16v1.5H2.5V3h1.5v16.5zM8 17V11h2.5v6H8zm4.5 0V8H15v9h-2.5zm4.5 0v-4H20v4h-3z"/>',
+reply:'<path d="M10 8.5V4.2L2.8 11 10 17.8v-4c4.2 0 7.3 1.2 9.5 3.7-.7-4.2-3.4-7.8-9.5-8.5z"/>',
+back:'<path d="M15.5 5.5L9 12l6.5 6.5-1.4 1.4L6.2 12l7.9-7.9 1.4 1.4z"/>',
+heart:'<path d="M12 20.5S3.5 15.2 3.5 9.8A4.3 4.3 0 0112 6.2a4.3 4.3 0 018.5 3.6c0 5.4-8.5 10.7-8.5 10.7z"/>',
+share:'<path d="M14 5.5h6.5V12M20 6l-9 9M11 5.5H5.5A2 2 0 003.5 7.5v11a2 2 0 002 2h11a2 2 0 002-2V13"/>',
+sun:'<path d="M12 7a5 5 0 100 10 5 5 0 000-10zm0-4v2m0 14v2M4.2 4.2l1.4 1.4m12.8 12.8l1.4 1.4M2 12h2m16 0h2M4.2 19.8l1.4-1.4m12.8-12.8l1.4-1.4"/>',
+moon:'<path d="M20 13.5A7.5 7.5 0 0110.5 4a7.5 7.5 0 109.5 9.5z"/>',
+check:'<path d="M9.5 16.2L5.3 12l-1.4 1.4 5.6 5.6L20.2 8.3 18.8 6.9 9.5 16.2z"/>',
 rt:'<path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/>',
 like:'<path d="M12 21s-7-4.6-9.5-8.5C.5 9.5 2.5 5 6.5 5c2 0 3.5 1.2 4.5 2.5C12 6.2 13.5 5 15.5 5c4 0 6 4.5 4 7.5C19 16.4 12 21 12 21z"/>',
 share:'<path d="M18 16a3 3 0 00-2.4 1.2L8.9 13.7a3.1 3.1 0 000-1.4l6.7-3.5A3 3 0 1015 6a3 3 0 00.1.8L8.4 10.3a3 3 0 100 3.4l6.7 3.5A3 3 0 1018 16z"/>',
@@ -349,7 +416,7 @@ let notifs=[];
 let chats=[];
 let state={
   theme:localStorage.getItem('ten_theme')||'dark',
-  view:'home', tab:'forYou', authMode:'gate',
+  view:'home', tab:'forYou', authMode:'gate', regStep:1, regDraft:{}, searchQ:'',
   session:null, activeChat:null, composerImg:null,
   liked:new Set(), rt:new Set(), saved:new Set(), following:new Set(),
   emojiPick:'🔥'
@@ -535,62 +602,155 @@ function postCard(p){
 function viewAuth(){
   const mode=state.authMode;
   if(mode==='gate'){
-    return `<div class="auth"><div class="auth-card">
+    return `<div class="auth"><div class="auth-card glass">
       <div class="logo-row"><h1>TEN</h1></div>
-      <p>Пространство для коротких мыслей, диалогов и рекомендаций — без лишнего шума.</p>
+      <p>Пространство для коротких мыслей, диалогов и рекомендаций.</p>
       <div class="auth-gate">
-        <button class="gate-btn" onclick="state.authMode='register';render()">
+        <button class="gate-btn glass" onclick="state.authMode='register';state.regStep=1;state.regDraft={};render()">
           <b>Регистрация по телефону</b>
-          <span>Номер нужен только для аккаунта. Другим пользователям он не виден.</span>
+          <span>Номер скрыт от других. Несколько шагов — телефон, код, ник.</span>
         </button>
-        <button class="gate-btn" onclick="state.authMode='login';render()">
+        <button class="gate-btn glass" onclick="state.authMode='login';render()">
           <b>Вход по email</b>
-          <span>Для уже существующих аккаунтов — email или никнейм и пароль.</span>
+          <span>Для существующих аккаунтов — email или никнейм и пароль.</span>
         </button>
       </div>
     </div></div>`;
   }
   if(mode==='register'){
-    return `<div class="auth"><div class="auth-card">
-      <button class="auth-back" onclick="state.authMode='gate';render()">← Назад</button>
-      <div class="logo-row"><h1>TEN</h1></div>
-      <p>Создайте аккаунт. Телефон останется приватным.</p>
+    const s=state.regStep||1;
+    const dots=`<div class="step-dots"><i class="${s>=1?(s>1?'done':'on'):''}"></i><i class="${s>=2?(s>2?'done':'on'):''}"></i><i class="${s>=3?(s>3?'done':'on'):''}"></i><i class="${s>=4?'on':''}"></i></div>`;
+    if(s===1){
+      return `<div class="auth"><div class="auth-card glass auth-step">
+        <button class="auth-back" onclick="state.authMode='gate';render()">← Назад</button>
+        <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Телефон</h1>
+        <p>Номер только для регистрации. Другим не виден.</p>
+        ${dots}
+        <div class="err" id="aerr"></div>
+        <div class="field"><label>Номер телефона</label>
+          <input id="aphone" type="tel" maxlength="20" placeholder="+7 900 000-00-00" value="${esc(state.regDraft.phone||'')}" autocomplete="tel">
+          <div class="hint-private">Приватно · не в профиле</div>
+        </div>
+        <button class="cta solid-cta" onclick="regGoPhone()">Продолжить</button>
+      </div></div>`;
+    }
+    if(s===2){
+      return `<div class="auth"><div class="auth-card glass auth-step">
+        <button class="auth-back" onclick="state.regStep=1;render()">← Назад</button>
+        <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Подтверждение</h1>
+        <p>Код отправлен на ${esc(state.regDraft.phone||'')}. Для демо введите <b>1234</b>.</p>
+        ${dots}
+        <div class="err" id="aerr"></div>
+        <div class="code-row">
+          <input id="c0" maxlength="1" inputmode="numeric" oninput="codeMove(0)">
+          <input id="c1" maxlength="1" inputmode="numeric" oninput="codeMove(1)">
+          <input id="c2" maxlength="1" inputmode="numeric" oninput="codeMove(2)">
+          <input id="c3" maxlength="1" inputmode="numeric" oninput="codeMove(3)">
+        </div>
+        <button class="cta solid-cta" onclick="regGoCode()">Подтвердить</button>
+      </div></div>`;
+    }
+    if(s===3){
+      return `<div class="auth"><div class="auth-card glass auth-step">
+        <button class="auth-back" onclick="state.regStep=2;render()">← Назад</button>
+        <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Никнейм</h1>
+        <p>Проверим, свободен ли ник в TEN.</p>
+        ${dots}
+        <div class="err" id="aerr"></div>
+        <div class="field"><label>Никнейм</label>
+          <input id="ahandle" maxlength="16" placeholder="username" value="${esc(state.regDraft.handle||'')}" oninput="checkHandleLive(this.value)" autocomplete="username">
+          <div class="handle-status wait" id="hstat">латиница, цифры, _ · от 3 символов</div>
+        </div>
+        <div class="field"><label>Имя</label>
+          <input id="aname" maxlength="40" placeholder="Как вас зовут" value="${esc(state.regDraft.name||'')}">
+        </div>
+        <button class="cta solid-cta" onclick="regGoHandle()">Продолжить</button>
+      </div></div>`;
+    }
+    // step 4 profile finish
+    return `<div class="auth"><div class="auth-card glass auth-step">
+      <button class="auth-back" onclick="state.regStep=3;render()">← Назад</button>
+      <h1 style="font-size:26px;font-weight:900;letter-spacing:-1px">Профиль</h1>
+      <p>Эмодзи, роль, email и пароль. Аватар-фото можно сменить позже.</p>
+      ${dots}
       <div class="err" id="aerr"></div>
-      <div class="field" style="padding:0 0 10px"><label>Номер телефона</label>
-        <input id="aphone" type="tel" maxlength="20" placeholder="+7 900 000-00-00" autocomplete="tel">
-        <div class="hint-private">Не показывается в профиле и другим пользователям</div>
-      </div>
-      <div class="field" style="padding:0 0 10px"><label>Имя</label><input id="aname" maxlength="40" placeholder="Как вас зовут"></div>
-      <div class="field" style="padding:0 0 10px"><label>Никнейм</label><input id="ahandle" maxlength="16" placeholder="username" autocomplete="username"></div>
-      <div class="field" style="padding:0 0 10px"><label>Email (для входа)</label><input id="aemail" type="email" maxlength="80" placeholder="you@mail.com" autocomplete="email"></div>
-      <div class="field" style="padding:0 0 10px"><label>Эмодзи-аватар</label>
+      <div class="field"><label>Эмодзи-аватар</label>
         <div class="emoji-grid">${EMOJIS.map(e=>`<button type="button" class="${state.emojiPick===e?'on':''}" onclick="state.emojiPick='${e}';render()">${e}</button>`).join('')}</div>
-        <div class="hint-private">Позже можно заменить на фото в профиле</div>
       </div>
-      <div class="field" style="padding:0 0 10px"><label>Роль</label>
+      <div class="field"><label>Роль</label>
         <select id="arole"><option value="user">Пользователь</option><option value="blogger">Блогер</option></select>
       </div>
-      <div class="field" style="padding:0 0 14px"><label>Пароль</label><input id="apass" type="password" maxlength="64" placeholder="минимум 6 символов"></div>
-      <button class="cta" onclick="doAuth()">Создать аккаунт</button>
+      <div class="field"><label>Email (для входа)</label>
+        <input id="aemail" type="email" maxlength="80" placeholder="you@mail.com" value="${esc(state.regDraft.email||'')}">
+      </div>
+      <div class="field"><label>Пароль</label>
+        <input id="apass" type="password" maxlength="64" placeholder="минимум 6 символов">
+      </div>
+      <button class="cta solid-cta" onclick="regFinish()">Создать аккаунт</button>
     </div></div>`;
   }
-  return `<div class="auth"><div class="auth-card">
+  // login
+  return `<div class="auth"><div class="auth-card glass auth-step">
     <button class="auth-back" onclick="state.authMode='gate';render()">← Назад</button>
     <div class="logo-row"><h1>TEN</h1></div>
     <p>Вход для существующих аккаунтов</p>
     <div class="err" id="aerr"></div>
-    <div class="field" style="padding:0 0 10px"><label>Email или никнейм</label><input id="ahandle" maxlength="80" placeholder="you@mail.com или username" autocomplete="username"></div>
-    <div class="field" style="padding:0 0 14px"><label>Пароль</label><input id="apass" type="password" maxlength="64" placeholder="Ваш пароль"></div>
-    <button class="cta" onclick="doAuth()">Войти</button>
+    <div class="field"><label>Email или никнейм</label><input id="ahandle" maxlength="80" placeholder="you@mail.com или username" autocomplete="username"></div>
+    <div class="field"><label>Пароль</label><input id="apass" type="password" maxlength="64" placeholder="Ваш пароль"></div>
+    <button class="cta solid-cta" onclick="doAuth()">Войти</button>
   </div></div>`;
 }
+function aerr(t){const e=$('#aerr');if(e)e.textContent=t||''}
+function regGoPhone(){
+  const phone=($('#aphone')?.value||'').replace(/[^0-9+]/g,'');
+  if(phone.length<10) return aerr('Укажите корректный номер');
+  if(reg().some(u=>u.phone&&u.phone===phone)) return aerr('Этот номер уже зарегистрирован');
+  state.regDraft.phone=phone;
+  state.regStep=2; render();
+}
+function codeMove(i){
+  const el=$('#c'+i); if(!el)return;
+  el.value=(el.value||'').replace(/\D/g,'').slice(0,1);
+  if(el.value&&i<3){const n=$('#c'+(i+1));if(n)n.focus()}
+}
+function regGoCode(){
+  const code=[0,1,2,3].map(i=>($('#c'+i)?.value||'')).join('');
+  if(code!=='1234') return aerr('Неверный код. Для демо: 1234');
+  state.regDraft.verified=true;
+  state.regStep=3; render();
+  setTimeout(()=>{$('#ahandle')?.focus()},100);
+}
+function checkHandleLive(v){
+  const st=$('#hstat'); if(!st)return;
+  v=(v||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'');
+  if(v.length<3){st.className='handle-status wait';st.textContent='минимум 3 символа';return}
+  if(v==='ten'){st.className='handle-status bad';st.textContent='ник занят';return}
+  if(reg().some(u=>u.handle===v)){st.className='handle-status bad';st.textContent='ник занят';return}
+  st.className='handle-status ok';st.textContent='ник свободен ✓';
+}
+function regGoHandle(){
+  let handle=($('#ahandle')?.value||'').trim().toLowerCase().replace(/[^a-z0-9_]/g,'').slice(0,16);
+  const name=($('#aname')?.value||'').trim().slice(0,40);
+  if(handle.length<3) return aerr('Ник: от 3 символов');
+  if(handle==='ten'||reg().some(u=>u.handle===handle)) return aerr('Ник занят — выберите другой');
+  if(!name||name.length<2) return aerr('Введите имя');
+  state.regDraft.handle=handle; state.regDraft.name=name;
+  state.regStep=4; render();
+}
+function regFinish(){
+  const d=state.regDraft||{};
+  const email=($('#aemail')?.value||'').trim().toLowerCase();
+  const pass=$('#apass')?.value||'';
+  const role=$('#arole')?.value||'user';
+  const err=register(d.name,d.handle,pass,state.emojiPick,role,d.phone,email);
+  if(err) return aerr(err);
+  state.regDraft={}; state.regStep=1; state.view='home'; render();
+  toast('Добро пожаловать в TEN');
+}
 function doAuth(){
-  let err;
-  if(state.authMode==='register'){
-    err=register($('#aname')?.value,$('#ahandle')?.value,$('#apass')?.value,state.emojiPick,$('#arole')?.value,$('#aphone')?.value,$('#aemail')?.value);
-  } else err=login($('#ahandle')?.value,$('#apass')?.value);
-  if(err){const e=$('#aerr');if(e)e.textContent=err;return}
-  state.view='home'; render(); toast(state.authMode==='register'?'Добро пожаловать в TEN':'С возвращением');
+  const err=login($('#ahandle')?.value,$('#apass')?.value);
+  if(err){aerr(err);return}
+  state.view='home'; render(); toast('С возвращением');
 }
 
 function viewHome(){
@@ -610,18 +770,33 @@ function viewHome(){
 
 function viewExplore(){
   const tr=trends(); const sug=suggest();
+  const q=(state.searchQ||'').trim().toLowerCase();
+  let results='';
+  if(q){
+    const users=reg().filter(u=>u.handle!=='ten'&&(u.handle.includes(q)||(u.name||'').toLowerCase().includes(q))).slice(0,12);
+    const ps=posts.filter(p=>(p.text||'').toLowerCase().includes(q)).slice(0,20);
+    results=`<div class="card" style="margin:12px"><h3>Результаты «${esc(q)}»</h3>
+      ${users.length?users.map(u=>`<div class="row" onclick="goProfile('${u.handle}')">${av(u)}<div class="meta"><b>${esc(u.name)}</b><span>@${esc(u.handle)}</span></div>
+        <button class="btn-sm glass" onclick="event.stopPropagation();follow('${u.handle}',this)">Читать</button></div>`).join(''):''}
+      ${ps.length?ps.map((p,i)=>{p._i=i;return postCard(p)}).join(''):''}
+      ${!users.length&&!ps.length?`<div style="padding:14px;color:var(--muted);font-size:13px">Ничего не найдено</div>`:''}
+    </div>`;
+  }
   return `<div class="top"><div class="top-row"><h1>Обзор</h1>
     <button class="icon" onclick="toggleTheme()"><svg viewBox="0 0 24 24">${state.theme==='dark'?I.sun:I.moon}</svg></button></div>
-    <div style="padding:8px 16px 12px"><div class="search"><svg viewBox="0 0 24 24">${I.search}</svg>
-      <input placeholder="Поиск по TEN" onkeydown="if(event.key==='Enter')toast('Поиск: '+this.value)"></div></div></div>
-  <div class="card" style="margin:12px"><h3>Рекомендации</h3>
-    ${sug.length?sug.map(u=>`<div class="row">${av(u)}<div class="meta"><b>${esc(u.name)} ${u.verified?'✓':''}</b><span>@${esc(u.handle)} · ${u.role==='blogger'?'блогер':u.role==='company'?'компания':'аккаунт'}</span></div>
-      <button class="btn-sm" onclick="follow('${u.handle}',this)">Читать</button></div>`).join(''):`<div style="padding:14px;color:var(--muted);font-size:13px">Пока мало аккаунтов — пригласите друзей</div>`}
+    <div style="padding:8px 16px 12px"><div class="search glass"><svg viewBox="0 0 24 24">${I.search}</svg>
+      <input placeholder="Поиск людей и постов" value="${esc(state.searchQ||'')}" oninput="state.searchQ=this.value" onkeydown="if(event.key==='Enter'){state.searchQ=this.value;render()}"></div></div></div>
+  ${results}
+  ${!q?`<div class="card" style="margin:12px"><h3>Рекомендации</h3>
+    ${sug.length?sug.map(u=>`<div class="row">${av(u)}<div class="meta"><b>${esc(u.name)} ${u.verified?'✓':''}</b><span>@${esc(u.handle)}</span></div>
+      <button class="btn-sm glass" onclick="follow('${u.handle}',this)">Читать</button></div>`).join(''):`<div style="padding:14px;color:var(--muted);font-size:13px">Пока мало аккаунтов</div>`}
   </div>
   <div class="card" style="margin:12px"><h3>В тренде</h3>
-    ${tr.length?tr.map(([t,c],i)=>`<div class="trend"><div class="k">${i+1} · Тема</div><div class="t">${esc(t)}</div><div class="c">${c} постов</div></div>`).join(''):`<div style="padding:14px;color:var(--muted);font-size:13px">Хештеги появятся из постов</div>`}
-  </div>`;
+    ${tr.length?tr.map(([t,n],i)=>`<div class="trend" style="cursor:pointer" onclick="state.searchQ='${esc(t)}';render()"><div class="k">${i+1} · Тема</div><div class="t">${esc(t)}</div><div class="c">${n} постов</div></div>`).join(''):`<div style="padding:14px;color:var(--muted);font-size:13px">Хештеги появятся из постов</div>`}
+  </div>`:''}`;
 }
+function goProfile(handle){state.profileHandle=handle;state.view='profile';render()}
+
 
 function viewNotifs(){
   return `<div class="top"><div class="top-row"><h1>Уведомления</h1></div></div>
@@ -669,18 +844,20 @@ function viewProfile(handle){
     <button class="icon" onclick="go('home')"><svg viewBox="0 0 24 24">${I.back}</svg></button>
     <div style="flex:1"><b>${esc(u.name)}</b><div style="color:var(--muted);font-size:12px">${list.length} постов</div></div>
   </div></div>
-  <div class="cover" style="${u.banner?`background-image:url(${u.banner});background-size:cover`:''}">
-    ${isMe?`<span class="cover-edit">TEN</span>`:''}
+  <div class="cover ${u.banner||u.bannerVideo?'has-media':''}" style="${u.banner&&!u.bannerVideo?`background-image:url(${u.banner});background-size:cover;background-position:center`:''}">
+    ${u.bannerVideo?`<video src="${u.bannerVideo}" autoplay muted loop playsinline></video>`:''}
+    ${isMe?`<button class="cover-edit" onclick="pickBanner()">Сменить фон</button>`:''}
   </div>
-  <div class="prof-av">${av(u,'lg')}
-    <div style="display:flex;gap:8px">
-      ${isMe?`<button class="btn-sm ghost" onclick="go('settings')">Настройки</button>
-        <button class="btn-sm ghost" onclick="openEdit()">Изменить</button>`:
-        `<button class="btn-sm" onclick="startChat('${u.handle}')">Сообщение</button>
-         <button class="btn-sm ${state.following.has(u.handle)?'ghost':''}" onclick="follow('${u.handle}',this)">${state.following.has(u.handle)?'Вы читаете':'Читать'}</button>`}
+  <div class="prof-av-center">
+    ${av(u,'lg')}
+    <div class="prof-actions">
+      ${isMe?`<button class="btn-sm glass" onclick="go('settings')">Настройки</button>
+        <button class="btn-sm glass" onclick="openEdit()">Изменить</button>`:
+        `<button class="btn-sm solid-cta" style="background:var(--text);color:var(--bg)" onclick="startChat('${u.handle}')">Сообщение</button>
+         <button class="btn-sm glass" onclick="follow('${u.handle}',this)">${state.following.has(u.handle)?'Вы читаете':'Читать'}</button>`}
     </div>
   </div>
-  <div class="prof-info">
+  <div class="prof-info center">
     <h2>${esc(u.name)} ${u.premium?`<span class="badge-prem">Premium</span> `:''}${u.verified?`<svg width="18" height="18" viewBox="0 0 24 24" fill="var(--text)"><path d="M12 2l2.4 1.8 2.9-.2 1.2 2.7 2.7 1.2-.2 2.9L21 12l-1.8 2.4.2 2.9-2.7 1.2-1.2 2.7-2.9-.2L12 22l-2.4-1.8-2.9.2-1.2-2.7-2.7-1.2.2-2.9L3 12l1.8-2.4-.2-2.9 2.7-1.2 1.2-2.7 2.9.2L12 2z"/></svg>`:''}</h2>
     <div class="h">@${esc(u.handle)} ${u.role==='blogger'?'· Блогер':u.role==='company'?'· Компания':''}</div>
     ${u.bio?`<div class="bio">${esc(u.bio)}</div>`:''}
@@ -817,7 +994,7 @@ function renderMob(){
 }
 function renderRail(){
   const tr=trends(); const sug=suggest();
-  $('#rail').innerHTML=`<div class="search"><svg viewBox="0 0 24 24">${I.search}</svg><input placeholder="Поиск" onkeydown="if(event.key==='Enter')toast('Поиск: '+this.value)"></div>
+  $('#rail').innerHTML=`<div class="search glass"><svg viewBox="0 0 24 24">${I.search}</svg><input placeholder="Поиск" value="${esc(state.searchQ||'')}" onkeydown="if(event.key==='Enter'){state.searchQ=this.value;state.view='explore';render()}"></div>
     <div class="card"><h3>Вам может понравиться</h3>
       ${sug.length?sug.map(u=>`<div class="row">${av(u)}<div class="meta"><b>${esc(u.name)}</b><span>@${esc(u.handle)}</span></div>
         <button class="btn-sm" onclick="follow('${u.handle}',this)">Читать</button></div>`).join(''):`<div style="padding:12px;color:var(--muted);font-size:13px">Рекомендации появятся позже</div>`}
