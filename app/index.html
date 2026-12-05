@@ -641,6 +641,60 @@ body{font-family:var(--font);background:var(--bg)}
   .main{max-width:680px!important}
 }
 
+
+/* ========== TG desktop donor layout ========== */
+@media(min-width:900px){
+  .layout{max-width:100%!important;grid-template-columns:72px 340px 1fr!important}
+  .side{
+    max-width:72px!important;width:72px!important;padding:8px 6px!important;
+    align-items:center!important;
+  }
+  .side .nav-btn span,.side .brand b,.side .cta,.side .me-chip .n,.side .me-chip .h{display:none!important}
+  .side .nav-btn{width:52px!important;height:52px!important;padding:0!important;justify-content:center!important;border-radius:16px!important}
+  .side .brand{justify-content:center;padding:12px 0!important}
+  .main{
+    max-width:none!important;border-right:none!important;
+    display:grid!important;grid-template-columns:340px 1fr!important;
+    min-height:100vh;
+  }
+  .main.chat-on{grid-template-columns:340px 1fr!important}
+  .tg-col-list{
+    border-right:1px solid var(--line);
+    background:var(--card);
+    min-height:100vh;
+    overflow-y:auto;
+    display:flex;flex-direction:column;
+  }
+  .tg-col-chat{
+    min-height:100vh;
+    display:flex;flex-direction:column;
+    background:var(--bg);
+  }
+  .tg-col-chat .empty-desk{
+    flex:1;display:grid;place-items:center;color:var(--muted);text-align:center;padding:40px;
+  }
+  .tg-col-chat .empty-desk b{display:block;font-size:18px;color:var(--text);margin-bottom:8px}
+}
+@media(max-width:899px){
+  .tg-col-list,.tg-col-chat{display:contents}
+}
+.chat-list-item.on{background:rgba(255,255,255,.08)}
+.tg-list-head{
+  padding:14px 16px 8px;font-weight:700;font-size:18px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;background:var(--card);z-index:3;
+}
+
+
+.main.tg-messages{padding:0!important}
+.main.tg-messages > .top{display:none}
+@media(min-width:900px){
+  .main.tg-messages{
+    display:grid!important;
+    grid-template-columns:340px 1fr!important;
+    max-width:none!important;
+  }
+}
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
@@ -1486,6 +1540,61 @@ function viewMessages(){
     </div>`;
   }).join(''):`<div class="empty"><b>Нет чатов</b>Откройте профиль человека и нажмите «Сообщение»</div>`}`;
 }
+
+function viewMessagesSplit(){
+  // Desktop: list | chat. Mobile: existing viewMessages / viewChat
+  const isDesk = window.matchMedia('(min-width:900px)').matches;
+  if(!isDesk) return viewMessages();
+  const q=(state.msgQuery||'').toLowerCase();
+  let list=chats.slice();
+  if(q) list=list.filter(ch=>((ch.user||'')+(userOf(ch.user).name||'')).toLowerCase().includes(q));
+  const listHtml = `
+    <div class="tg-col-list">
+      <div class="tg-list-head">Чаты
+        <button class="icon" onclick="toggleTheme()"><svg viewBox="0 0 24 24" width="20" height="20">${state.theme==='dark'?I.sun:I.moon}</svg></button>
+      </div>
+      <div class="tg-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1014 15.5l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+        <input id="msgq" placeholder="Поиск" value="${esc(state.msgQuery||'')}" oninput="state.msgQuery=this.value;render()" style="flex:1;background:transparent;border:0;color:var(--text);font-size:14px;outline:none">
+      </div>
+      ${list.length?list.map((ch,i)=>{
+        const u=userOf(ch.user); const last=(ch.messages&&ch.messages[ch.messages.length-1])||{};
+        const preview=last.type==='audio'?'🎤 Голосовое':last.type==='image'?'🖼 Фото':last.type==='file'?'📎 Файл':(last.text||'Нет сообщений');
+        const on=String(state.activeChat)===String(ch.id)?'on':'';
+        return `<div class="chat-list-item ${on}" style="animation-delay:${Math.min(i*0.03,.3)}s" onclick="state.activeChat='${ch.id}';render()">
+          ${av(u)}
+          <div class="meta"><b>${esc(u.name||ch.user)}</b><span>${esc(String(preview).slice(0,55))}</span></div>
+        </div>`;
+      }).join(''):`<div class="empty" style="padding:32px 16px"><b>Нет чатов</b>Напишите из профиля</div>`}
+    </div>`;
+  let chatHtml;
+  if(state.activeChat!=null){
+    // reuse viewChat body without outer wrapper conflicts
+    const ch=chats.find(x=>x.id===state.activeChat);
+    if(!ch) chatHtml=`<div class="tg-col-chat"><div class="empty-desk"><b>Чат не найден</b></div></div>`;
+    else {
+      const u=userOf(ch.user);
+      chatHtml=`<div class="tg-col-chat">
+        <div class="chat-hd">
+          ${av(u)}<div style="flex:1"><b>${esc(u.name)}</b><div style="color:var(--muted);font-size:12px">@${esc(u.handle)}</div></div>
+        </div>
+        <div class="chat-msgs" id="cmsgs">${(ch.messages||[]).map(renderBubble).join('')||'<div class="empty" style="padding:40px"><b>Начните диалог</b></div>'}</div>
+        <div class="chat-in">
+          <div class="chat-tools">
+            <button type="button" title="Файл" onclick="chatAttachFile()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.attach||I.plus}</svg></button>
+            <button type="button" title="Голосовое" id="recBtn" onclick="chatToggleRec()"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">${I.mic||I.plus}</svg></button>
+          </div>
+          <input id="cinput" placeholder="Сообщение..." onkeydown="if(event.key==='Enter')sendMsg()">
+          <button class="icon" onclick="sendMsg()"><svg viewBox="0 0 24 24">${I.send}</svg></button>
+        </div>
+      </div>`;
+      setTimeout(()=>{const el=$('#cmsgs');if(el)el.scrollTop=el.scrollHeight},50);
+    }
+  } else {
+    chatHtml=`<div class="tg-col-chat"><div class="empty-desk"><b>Выберите чат</b>Список слева — как в Telegram Web</div></div>`;
+  }
+  return listHtml+chatHtml;
+}
+
 function viewChat(){
   const ch=chats.find(x=>x.id===state.activeChat); if(!ch) return viewMessages();
   const u=userOf(ch.user);
@@ -1737,7 +1846,7 @@ function render(){
   if(state.view==='home') html=viewHome();
   else if(state.view==='explore') html=viewExplore();
   else if(state.view==='notifs') html=viewNotifs();
-  else if(state.view==='messages') html=viewMessages();
+  else if(state.view==='messages') html=viewMessagesSplit();
   else if(state.view==='bookmarks') html=viewBookmarks();
   else if(state.view==='profile') html=viewProfile(state.profileHandle);
   else if(state.view==='sub') html=viewSub();
@@ -1747,6 +1856,7 @@ function render(){
   else html=viewHome();
   main.innerHTML=html;
   main.classList.toggle('chat-on', state.activeChat!=null);
+  main.classList.toggle('tg-messages', state.view==='messages');
   renderSide(); renderRail(); renderMob();
   // floating + post button
   let fab=document.getElementById('fab-post');
