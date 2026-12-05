@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEN — Социальная сеть нового поколения</title>
+  <meta name="description" content="TEN — быстрая, прозрачная микроблогинг-платформа. Свобода слова, скорость, контроль над лентой. Запускайте свой продукт уже сегодня." />
+  <meta property="og:title" content="TEN — Social Network" />
+  <meta property="og:description" content="Микроблогинг реального времени. Прозрачные правила. Гибридный fan-out. Готовый open-source стек." />
+  <meta property="og:type" content="website" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0b;
+      --elevated: #141416;
+      --border: rgba(255,255,255,0.08);
+      --text: #fafafa;
+      --muted: #a1a1aa;
+      --accent: #1d9bf0;
+      --accent-soft: rgba(29,155,240,0.15);
+      --success: #00ba7c;
+      --gradient: linear-gradient(135deg, #1d9bf0 0%, #7856ff 50%, #f4212e 100%);
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+    a { color: inherit; text-decoration: none; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Nav */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(0,0,0,0.7);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--border);
+    }
+    .nav-inner {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px; max-width: 1120px; margin: 0 auto; padding: 0 24px;
+    }
+    .logo {
+      font-size: 22px; font-weight: 800; letter-spacing: -0.5px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .logo-mark {
+      width: 32px; height: 32px; border-radius: 50%;
+      background: var(--gradient);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 14px; font-weight: 900; color: #fff;
+    }
+    .nav-links { display: flex; gap: 28px; align-items: center; }
+    .nav-links a { color: var(--muted); font-size: 14px; font-weight: 500; transition: color 0.2s; }
+    .nav-links a:hover { color: var(--text); }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 14px;
+      transition: all 0.2s; border: none; cursor: pointer;
+    }
+    .btn-primary {
+      background: var(--accent); color: #fff;
+    }
+    .btn-primary:hover { background: #1a8cd8; transform: translateY(-1px); box-shadow: 0 8px 24px rgba(29,155,240,0.35); }
+    .btn-ghost {
+      background: transparent; color: var(--text);
+      border: 1px solid var(--border);
+    }
+    .btn-ghost:hover { background: var(--elevated); border-color: rgba(255,255,255,0.15); }
+    .btn-lg { padding: 14px 28px; font-size: 16px; }
+
+    /* Hero */
+    .hero {
+      padding: 140px 0 100px;
+      text-align: center;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; inset: 0;
+      background: radial-gradient(ellipse 80% 50% at 50% -20%, rgba(29,155,240,0.25), transparent),
+                  radial-gradient(ellipse 60% 40% at 80% 60%, rgba(120,86,255,0.12), transparent);
+      pointer-events: none;
+    }
+    .badge {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: var(--accent-soft); color: var(--accent);
+      padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600;
+      margin-bottom: 28px; border: 1px solid rgba(29,155,240,0.25);
+    }
+    .badge span { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); animation: pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.4} }
+    h1 {
+      font-size: clamp(40px, 7vw, 72px);
+      font-weight: 800; letter-spacing: -2px; line-height: 1.05;
+      margin-bottom: 24px;
+    }
+    h1 .gradient {
+      background: var(--gradient);
+      -webkit-background-clip: text; background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: 18px; color: var(--muted); max-width: 560px;
+      margin: 0 auto 40px; line-height: 1.7;
+    }
+    .hero-cta { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-bottom: 64px; }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 48px; flex-wrap: wrap;
+      padding-top: 40px; border-top: 1px solid var(--border); max-width: 640px; margin: 0 auto;
+    }
+    .stat { text-align: center; }
+    .stat strong { display: block; font-size: 28px; font-weight: 800; letter-spacing: -0.5px; }
+    .stat span { font-size: 13px; color: var(--muted); }
+
+    /* Sections */
+    section { padding: 100px 0; }
+    .section-label {
+      font-size: 13px; font-weight: 600; color: var(--accent);
+      text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 12px;
+    }
+    h2 {
+      font-size: clamp(28px, 4vw, 42px); font-weight: 800;
+      letter-spacing: -1px; line-height: 1.15; margin-bottom: 16px;
+    }
+    .section-desc { color: var(--muted); font-size: 17px; max-width: 520px; margin-bottom: 48px; }
+
+    /* Features grid */
+    .features {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .feature {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .feature:hover { border-color: rgba(29,155,240,0.3); transform: translateY(-2px); }
+    .feature-icon {
+      width: 44px; height: 44px; border-radius: 12px;
+      background: var(--accent-soft); color: var(--accent);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 18px;
+    }
+    .feature h3 { font-size: 17px; font-weight: 700; margin-bottom: 8px; }
+    .feature p { font-size: 14px; color: var(--muted); line-height: 1.6; }
+
+    /* Stack */
+    .stack-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 12px;
+    }
+    .stack-item {
+      background: var(--elevated);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px 12px;
+      text-align: center;
+      font-size: 13px; font-weight: 600;
+      transition: border-color 0.2s;
+    }
+    .stack-item:hover { border-color: var(--accent); }
+
+    /* CTA */
+    .cta-box {
+      background: linear-gradient(135deg, rgba(29,155,240,0.12) 0%, rgba(120,86,255,0.1) 100%);
+      border: 1px solid rgba(29,155,240,0.2);
+      border-radius: 24px;
+      padding: 64px 40px;
+      text-align: center;
+    }
+    .cta-box h2 { margin-bottom: 12px; }
+    .cta-box p { color: var(--muted); margin-bottom: 32px; max-width: 440px; margin-left: auto; margin-right: auto; }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 40px 0;
+      color: var(--muted);
+      font-size: 14px;
+    }
+    .footer-inner {
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;
+    }
+    .footer-links { display: flex; gap: 24px; }
+    .footer-links a:hover { color: var(--text); }
+
+    /* Preview mock */
+    .preview {
+      max-width: 900px; margin: 0 auto;
+      border-radius: 16px; overflow: hidden;
+      border: 1px solid var(--border);
+      box-shadow: 0 40px 80px rgba(0,0,0,0.5);
+      background: #0a0a0b;
+    }
+    .preview-bar {
+      height: 40px; background: #16181c;
+      display: flex; align-items: center; gap: 8px; padding: 0 16px;
+      border-bottom: 1px solid var(--border);
+    }
+    .preview-dot { width: 10px; height: 10px; border-radius: 50%; background: #333; }
+    .preview-dot:nth-child(1) { background: #ff5f57; }
+    .preview-dot:nth-child(2) { background: #febc2e; }
+    .preview-dot:nth-child(3) { background: #28c840; }
+    .preview-body {
+      padding: 32px; min-height: 280px;
+      display: grid; grid-template-columns: 60px 1fr 200px; gap: 24px;
+    }
+    .preview-side { display: flex; flex-direction: column; gap: 12px; }
+    .preview-pill {
+      height: 12px; border-radius: 6px; background: #1c1e22;
+    }
+    .preview-post {
+      background: #111; border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; margin-bottom: 12px;
+    }
+    .preview-post .line { height: 10px; background: #222; border-radius: 4px; margin-bottom: 8px; }
+    .preview-post .line.short { width: 60%; }
+    .preview-post .line.med { width: 85%; }
+
+    @media (max-width: 700px) {
+      .nav-links { display: none; }
+      .preview-body { grid-template-columns: 1fr; }
+      .hero-stats { gap: 24px; }
+      .cta-box { padding: 40px 24px; }
+    }
+  </style>
+</head>
+<body>
+  <nav>
+    <div class="nav-inner">
+      <a href="/" class="logo">
+        <div class="logo-mark">T</div>
+        TEN
+      </a>
+      <div class="nav-links">
+        <a href="#features">Возможности</a>
+        <a href="#stack">Стек</a>
+        <a href="#open-source">Open Source</a>
+        <a href="https://github.com/abrorismurzaev2-cpu/ten-social" target="_blank" rel="noopener">GitHub</a>
+        <a href="/app/" class="btn btn-primary">Открыть приложение</a>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <div class="container">
+      <div class="badge"><span></span> Open Source · Ready to deploy</div>
+      <h1>
+        Социальная сеть,<br />
+        <span class="gradient">которую вы контролируете</span>
+      </h1>
+      <p class="hero-sub">
+        TEN — микроблогинг реального времени с прозрачными правилами, гибридным fan-out и готовым стеком.
+        Запускайте свой продукт за дни, а не месяцы.
+      </p>
+      <div class="hero-cta">
+        <a href="/app/" class="btn btn-primary btn-lg">Запустить демо →</a>
+        <a href="https://github.com/abrorismurzaev2-cpu/ten-social" class="btn btn-ghost btn-lg" target="_blank" rel="noopener">Смотреть код</a>
+      </div>
+
+      <div class="preview">
+        <div class="preview-bar">
+          <div class="preview-dot"></div>
+          <div class="preview-dot"></div>
+          <div class="preview-dot"></div>
+        </div>
+        <div class="preview-body">
+          <div class="preview-side">
+            <div class="preview-pill" style="width:40px;height:40px;border-radius:50%;background:#1d9bf0"></div>
+            <div class="preview-pill"></div>
+            <div class="preview-pill"></div>
+            <div class="preview-pill"></div>
+            <div class="preview-pill"></div>
+          </div>
+          <div>
+            <div class="preview-post">
+              <div class="line med"></div>
+              <div class="line"></div>
+              <div class="line short"></div>
+            </div>
+            <div class="preview-post">
+              <div class="line"></div>
+              <div class="line med"></div>
+              <div class="line short"></div>
+            </div>
+            <div class="preview-post">
+              <div class="line med"></div>
+              <div class="line short"></div>
+            </div>
+          </div>
+          <div class="preview-side">
+            <div class="preview-pill" style="height:20px;width:80%"></div>
+            <div class="preview-pill"></div>
+            <div class="preview-pill"></div>
+            <div class="preview-pill" style="height:60px"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-stats" style="margin-top:48px">
+        <div class="stat"><strong>280</strong><span>символов в посте</span></div>
+        <div class="stat"><strong>&lt;100ms</strong><span>latency ленты</span></div>
+        <div class="stat"><strong>JWT</strong><span>безопасность</span></div>
+        <div class="stat"><strong>1 команда</strong><span>до запуска</span></div>
+      </div>
+    </div>
+  </header>
+
+  <section id="features">
+    <div class="container">
+      <div class="section-label">Возможности</div>
+      <h2>Всё, что нужно<br />для современного микроблога</h2>
+      <p class="section-desc">От готового UI до production-ready API. Без воды, только рабочие решения.</p>
+
+      <div class="features">
+        <div class="feature">
+          <div class="feature-icon">⚡</div>
+          <h3>Гибридный fan-out</h3>
+          <p>Push для обычных авторов, pull для знаменитостей. Масштабируется без write-storm при миллионах подписчиков.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔒</div>
+          <h3>Безопасность из коробки</h3>
+          <p>JWT, bcrypt, Helmet, rate-limiting, санитизация ввода. Готово к production с первого дня.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">📱</div>
+          <h3>Адаптивный UI</h3>
+          <p>Тёмная/светлая тема, мобильный glass-nav, анимации, композер, треды, Spaces — всё на месте.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🔍</div>
+          <h3>Лента и тренды</h3>
+          <p>«Для вас» и «Подписки», хэштеги, уведомления, закладки, репосты — полный набор микроблогинга.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🛠️</div>
+          <h3>Прозрачная модерация</h3>
+          <p>Архитектура под «правила известны заранее». Понижение вместо удаления. Апелляции.</p>
+        </div>
+        <div class="feature">
+          <div class="feature-icon">🚀</div>
+          <h3>Один клик до запуска</h3>
+          <p>Docker Compose или npm start. SQLite для старта, путь к PostgreSQL + Redis + Kafka заложен.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="stack" style="background: var(--surface); border-top: 1px solid var(--border); border-bottom: 1px solid var(--border);">
+    <div class="container">
+      <div class="section-label">Технологии</div>
+      <h2>Современный, проверенный стек</h2>
+      <p class="section-desc">Выбран с учётом latency, масштабирования и скорости разработки.</p>
+      <div class="stack-grid">
+        <div class="stack-item">Node.js 22+</div>
+        <div class="stack-item">Express</div>
+        <div class="stack-item">SQLite / Postgres</div>
+        <div class="stack-item">JWT + bcrypt</div>
+        <div class="stack-item">Helmet</div>
+        <div class="stack-item">Rate Limit</div>
+        <div class="stack-item">Vanilla JS SPA</div>
+        <div class="stack-item">Docker</div>
+        <div class="stack-item">Redis-ready</div>
+        <div class="stack-item">Kafka-ready</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="open-source">
+    <div class="container">
+      <div class="cta-box">
+        <div class="section-label" style="margin-bottom:16px">Open Source</div>
+        <h2>Соберите свою соцсеть<br />уже сегодня</h2>
+        <p>Код открыт. Клонируйте, поставьте ключи, запускайте. Полная документация по архитектуре, fan-out и монетизации внутри репозитория.</p>
+        <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+          <a href="https://github.com/abrorismurzaev2-cpu/ten-social" class="btn btn-primary btn-lg" target="_blank" rel="noopener">GitHub →</a>
+          <a href="/app/" class="btn btn-ghost btn-lg">Живое демо</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container footer-inner">
+      <div class="logo" style="font-size:16px">
+        <div class="logo-mark" style="width:24px;height:24px;font-size:11px">T</div>
+        TEN
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/abrorismurzaev2-cpu/ten-social">GitHub</a>
+        <a href="/app/">Приложение</a>
+        <a href="#features">Возможности</a>
+      </div>
+      <div>© 2026 TEN. MIT License.</div>
+    </div>
+  </footer>
+</body>
+</html>

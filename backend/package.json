@@ -1,0 +1,25 @@
+{
+  "name": "ten-social-backend",
+  "version": "1.0.0",
+  "description": "TEN Social Network - lightweight production-ready API (Node 22+ built-in sqlite)",
+  "main": "server.js",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "jsonwebtoken": "^9.0.2",
+    "morgan": "^1.10.0",
+    "uuid": "^11.0.3"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

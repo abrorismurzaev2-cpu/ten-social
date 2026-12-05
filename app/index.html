@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+<title>TEN — Social</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+:root {
+  --bg: #000; --bg-elev: #16181c; --bg-hover: #181818;
+  --border: #2f3336; --text: #e7e9ea; --text-2: #71767b;
+  --accent: #1d9bf0; --accent-hover: #1a8cd8; --accent-fade: rgba(29,155,240,0.1);
+  --danger: #f4212e; --danger-fade: rgba(244,33,46,0.1);
+  --success: #00ba7c; --success-fade: rgba(0,186,124,0.1);
+  --yellow: #ffd400; --purple: #7856ff;
+  --radius: 9999px; --radius-md: 16px;
+  --ease: cubic-bezier(0.4,0,0.2,1);
+  --spring: cubic-bezier(0.34,1.56,0.64,1);
+}
+[data-theme="light"] {
+  --bg: #fff; --bg-elev: #f7f9f9; --bg-hover: #f7f9f9;
+  --border: #eff3f4; --text: #0f1419; --text-2: #536471;
+  --accent-fade: rgba(29,155,240,0.08);
+}
+html, body {
+  background: var(--bg); color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  font-size: 15px; line-height: 1.4; -webkit-font-smoothing: antialiased;
+  transition: background 0.3s var(--ease), color 0.3s var(--ease);
+  overflow-x: hidden;
+}
+button { background: none; border: none; color: inherit; cursor: pointer; font: inherit; }
+input, textarea { background: none; border: none; color: inherit; font: inherit; outline: none; }
+a { color: var(--accent); text-decoration: none; }
+
+/* ============ LOADING — MINIMAL APPLE-STYLE ============ */
+#loader {
+  position: fixed; inset: 0; z-index: 9999;
+  background: #000;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 8px;
+  transition: opacity 0.7s var(--ease), filter 0.7s var(--ease);
+}
+#loader.hide { opacity: 0; filter: blur(6px); pointer-events: none; }
+
+.loader-brand {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", sans-serif;
+  font-size: 96px; font-weight: 700; letter-spacing: -4px; line-height: 1;
+  background: linear-gradient(180deg, #ffffff 0%, #666666 100%);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  opacity: 0;
+  animation: brand-in 1s cubic-bezier(0.4,0,0.2,1) 0.15s forwards;
+}
+@keyframes brand-in {
+  from { opacity: 0; transform: translateY(14px) scale(0.94); filter: blur(10px); }
+  to { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+
+.loader-greeting {
+  font-family: 'Caveat', cursive;
+  font-size: 68px; font-weight: 400;
+  color: rgba(255,255,255,0.92);
+  line-height: 1;
+  display: flex; gap: 1px;
+  margin-top: -8px;
+}
+.loader-greeting span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(12px) rotate(-6deg);
+  animation: letter-in 0.55s cubic-bezier(0.34,1.56,0.64,1) forwards;
+  will-change: opacity, transform;
+}
+.loader-greeting span:nth-child(1) { animation-delay: 0.85s; }
+.loader-greeting span:nth-child(2) { animation-delay: 0.95s; }
+.loader-greeting span:nth-child(3) { animation-delay: 1.05s; }
+.loader-greeting span:nth-child(4) { animation-delay: 1.15s; }
+.loader-greeting span:nth-child(5) { animation-delay: 1.25s; }
+.loader-greeting span:nth-child(6) { animation-delay: 1.35s; }
+@keyframes letter-in {
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+
+.loader-dot {
+  margin-top: 24px;
+  width: 4px; height: 4px; border-radius: 50%;
+  background: rgba(255,255,255,0.5);
+  opacity: 0;
+  animation: dot-fade 0.4s ease 1.9s forwards, dot-pulse 1.2s ease-in-out 2s infinite;
+}
+@keyframes dot-fade { to { opacity: 1; } }
+@keyframes dot-pulse { 0%,100% { transform: scale(1); opacity: 0.5; } 50% { transform: scale(1.5); opacity: 1; } }
+
+/* ============ APP SHELL ============ */
+.app { display: flex; max-width: 1280px; margin: 0 auto; min-height: 100vh; justify-content: center; }
+.sidebar-left { width: 275px; flex-shrink: 0; padding: 8px 12px; position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column; }
+.main { width: 600px; flex-shrink: 0; border-left: 1px solid var(--border); border-right: 1px solid var(--border); min-height: 100vh; transition: border-color 0.3s var(--ease); }
+.sidebar-right { width: 350px; flex-shrink: 0; padding: 8px 20px; position: sticky; top: 0; height: 100vh; overflow-y: auto; }
+
+.logo { width: 52px; height: 52px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 28px; font-weight: 900; color: var(--accent); margin: 4px 0 4px 4px; transition: background 0.2s, transform 0.3s var(--spring); }
+.logo:hover { background: var(--accent-fade); transform: rotate(-10deg) scale(1.1); }
+
+.nav-item { display: flex; align-items: center; gap: 18px; padding: 12px; border-radius: var(--radius); font-size: 20px; font-weight: 500; color: var(--text); transition: background 0.2s var(--ease), transform 0.2s var(--ease); position: relative; width: fit-content; padding-right: 24px; margin-bottom: 4px; }
+.nav-item:hover { background: var(--bg-hover); transform: translateX(4px); }
+.nav-item:active { transform: translateX(2px) scale(0.98); }
+.nav-item.active { font-weight: 700; }
+.nav-item svg { width: 26px; height: 26px; fill: currentColor; flex-shrink: 0; }
+.nav-item .badge { position: absolute; top: 6px; left: 26px; background: var(--accent); color: #fff; font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px; min-width: 18px; text-align: center; animation: badge-pop 0.4s var(--spring); box-shadow: 0 0 0 2px var(--bg); }
+.nav-item .badge.pulse { animation: badge-pop 0.4s var(--spring), badge-pulse 2s infinite 0.4s; }
+@keyframes badge-pop { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+@keyframes badge-pulse {
+  0%,100% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 0 rgba(29,155,240,0.6); }
+  50% { box-shadow: 0 0 0 2px var(--bg), 0 0 0 6px rgba(29,155,240,0); }
+}
+
+.btn-post { background: var(--accent); color: #fff; font-weight: 700; font-size: 17px; padding: 16px; border-radius: var(--radius); margin-top: 16px; width: 90%; transition: background 0.2s var(--ease), transform 0.15s var(--spring), box-shadow 0.2s; }
+.btn-post:hover { background: var(--accent-hover); box-shadow: 0 4px 20px rgba(29,155,240,0.4); }
+.btn-post:active { transform: scale(0.96); }
+
+.user-chip { margin-top: auto; display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: var(--radius); transition: background 0.2s; cursor: pointer; }
+.user-chip:hover { background: var(--bg-hover); }
+.user-chip .meta { flex: 1; min-width: 0; }
+.user-chip .name { font-weight: 700; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.user-chip .handle { color: var(--text-2); font-size: 14px; }
+
+.main-header { position: sticky; top: 0; z-index: 10; background: rgba(0,0,0,0.65); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); transition: background 0.3s var(--ease), border-color 0.3s var(--ease); }
+[data-theme="light"] .main-header { background: rgba(255,255,255,0.85); }
+.header-top { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; gap: 12px; }
+.header-top h1 { font-size: 20px; font-weight: 700; display: flex; align-items: center; gap: 12px; }
+
+.tabs { display: flex; border-bottom: 1px solid var(--border); position: relative; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tab { flex: 1; padding: 16px 12px; font-size: 15px; color: var(--text-2); font-weight: 500; position: relative; transition: background 0.2s, color 0.2s; white-space: nowrap; }
+.tab:hover { background: var(--bg-hover); color: var(--text); }
+.tab.active { color: var(--text); font-weight: 700; }
+.tab.active::after { content: ''; position: absolute; bottom: 0; left: 50%; transform: translateX(-50%); width: 56px; height: 4px; background: var(--accent); border-radius: 4px; animation: tab-in 0.3s var(--spring); }
+@keyframes tab-in { from { width: 0; opacity: 0; } to { width: 56px; opacity: 1; } }
+
+.view-enter { animation: view-in 0.4s var(--ease); }
+@keyframes view-in {
+  from { opacity: 0; transform: translateY(12px) scale(0.99); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+.composer { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; transition: border-color 0.3s var(--ease); }
+.composer .avatar { flex-shrink: 0; }
+.composer-body { flex: 1; }
+.composer textarea { width: 100%; resize: none; font-size: 19px; line-height: 1.4; min-height: 52px; padding: 10px 0; color: var(--text); }
+.composer textarea::placeholder { color: var(--text-2); }
+.composer-actions { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 12px; border-top: 1px solid var(--border); }
+.composer-tools { display: flex; gap: 2px; }
+.tool-btn { width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: var(--accent); transition: background 0.2s, transform 0.2s var(--spring); }
+.tool-btn:hover { background: var(--accent-fade); transform: scale(1.1); }
+.tool-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+.composer-submit { background: var(--accent); color: #fff; font-weight: 700; padding: 8px 20px; border-radius: var(--radius); font-size: 15px; transition: background 0.2s, opacity 0.2s, transform 0.15s; }
+.composer-submit:hover:not(:disabled) { background: var(--accent-hover); }
+.composer-submit:active:not(:disabled) { transform: scale(0.95); }
+.composer-submit:disabled { opacity: 0.5; cursor: default; }
+
+.char-ring { position: relative; width: 28px; height: 28px; }
+.char-ring svg { transform: rotate(-90deg); width: 100%; height: 100%; }
+.char-ring circle { fill: none; stroke-width: 2.5; }
+.char-ring .bg { stroke: var(--border); }
+.char-ring .fg { stroke: var(--accent); transition: stroke-dashoffset 0.15s linear, stroke 0.2s; }
+.char-ring.warn .fg { stroke: var(--yellow); }
+.char-ring.danger .fg { stroke: var(--danger); }
+
+.post { padding: 12px 16px; border-bottom: 1px solid var(--border); display: flex; gap: 12px; cursor: pointer; transition: background 0.15s var(--ease), border-color 0.3s var(--ease); animation: post-in 0.5s var(--ease) backwards; }
+@keyframes post-in { from { opacity: 0; transform: translateY(-12px); } to { opacity: 1; transform: translateY(0); } }
+.post:hover { background: var(--bg-hover); }
+
+.avatar { width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 700; font-size: 16px; flex-shrink: 0; user-select: none; transition: transform 0.2s var(--spring); }
+.post:hover .avatar { transform: scale(1.05); }
+
+.post-body { flex: 1; min-width: 0; }
+.post-head { display: flex; align-items: center; gap: 4px; font-size: 15px; flex-wrap: wrap; }
+.post-name { font-weight: 700; }
+.post-name:hover { text-decoration: underline; }
+.verified { width: 18px; height: 18px; fill: var(--accent); flex-shrink: 0; animation: verified-in 0.4s var(--spring); }
+@keyframes verified-in { from { transform: scale(0) rotate(-180deg); } to { transform: scale(1) rotate(0); } }
+.post-handle, .post-time { color: var(--text-2); }
+.post-time::before { content: '·'; margin: 0 4px; }
+.post-text { font-size: 15px; margin: 2px 0 10px; white-space: pre-wrap; word-wrap: break-word; }
+.post-text .hashtag, .post-text .mention { color: var(--accent); cursor: pointer; }
+.post-text .hashtag:hover, .post-text .mention:hover { text-decoration: underline; }
+
+.post-actions { display: flex; justify-content: space-between; max-width: 425px; margin-top: 4px; margin-left: -8px; }
+.action { display: flex; align-items: center; gap: 4px; color: var(--text-2); font-size: 13px; padding: 6px 8px; border-radius: var(--radius); transition: background 0.2s, color 0.2s; position: relative; }
+.action svg { width: 18px; height: 18px; fill: currentColor; transition: transform 0.2s var(--spring); }
+.action.reply:hover { color: var(--accent); background: var(--accent-fade); }
+.action.repost:hover { color: var(--success); background: var(--success-fade); }
+.action.like:hover { color: var(--danger); background: var(--danger-fade); }
+.action.bookmark:hover { color: var(--accent); background: var(--accent-fade); }
+.action.share:hover { color: var(--accent); background: var(--accent-fade); }
+.action.reposted { color: var(--success); }
+.action.reposted svg { animation: repost-spin 0.5s var(--spring); }
+.action.liked { color: var(--danger); }
+.action.liked svg { animation: like-pop 0.4s var(--spring); }
+.action.bookmarked { color: var(--accent); }
+.action.bookmarked svg { animation: bookmark-pop 0.4s var(--spring); }
+@keyframes like-pop { 0% { transform: scale(1); } 40% { transform: scale(1.5); } 100% { transform: scale(1); } }
+@keyframes repost-spin { 0% { transform: rotate(0); } 100% { transform: rotate(180deg); } }
+@keyframes bookmark-pop { 0% { transform: scale(1) translateY(0); } 50% { transform: scale(1.3) translateY(-3px); } 100% { transform: scale(1) translateY(0); } }
+.like-burst { position: absolute; top: 50%; left: 50%; width: 6px; height: 6px; border-radius: 50%; background: var(--danger); pointer-events: none; animation: burst 0.55s ease-out forwards; }
+@keyframes burst { to { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; } }
+
+.search-box { background: var(--bg-elev); border-radius: var(--radius); padding: 10px 16px; display: flex; align-items: center; gap: 12px; border: 1px solid transparent; transition: border-color 0.2s, background 0.2s, box-shadow 0.2s; margin-bottom: 16px; }
+.search-box:focus-within { border-color: var(--accent); background: var(--bg); box-shadow: 0 0 0 4px var(--accent-fade); }
+.search-box svg { width: 18px; height: 18px; fill: var(--text-2); flex-shrink: 0; }
+.search-box input { flex: 1; font-size: 15px; }
+
+.card { background: var(--bg-elev); border-radius: var(--radius-md); margin-bottom: 16px; overflow: hidden; transition: background 0.3s var(--ease); }
+.card-title { font-size: 20px; font-weight: 800; padding: 12px 16px; }
+.trend { padding: 12px 16px; transition: background 0.15s; cursor: pointer; }
+.trend:hover { background: rgba(255,255,255,0.03); }
+[data-theme="light"] .trend:hover { background: rgba(0,0,0,0.03); }
+.trend-meta { color: var(--text-2); font-size: 13px; }
+.trend-name { font-weight: 700; font-size: 15px; margin: 2px 0; }
+.trend-count { color: var(--text-2); font-size: 13px; }
+
+.who-item { display: flex; align-items: center; gap: 12px; padding: 12px 16px; transition: background 0.15s; cursor: pointer; }
+.who-item:hover { background: rgba(255,255,255,0.03); }
+.who-item .meta { flex: 1; min-width: 0; }
+.who-item .name { font-weight: 700; font-size: 15px; display: flex; align-items: center; gap: 4px; }
+.who-item .handle { color: var(--text-2); font-size: 14px; }
+
+.follow-btn { background: var(--text); color: var(--bg); font-weight: 700; font-size: 14px; padding: 6px 16px; border-radius: var(--radius); transition: opacity 0.2s, transform 0.15s, background 0.2s, color 0.2s; }
+.follow-btn:hover { opacity: 0.85; }
+.follow-btn:active { transform: scale(0.9); }
+.follow-btn.following { background: transparent; color: var(--text); border: 1px solid var(--border); }
+
+.modal-overlay { position: fixed; inset: 0; background: rgba(91,112,131,0.4); backdrop-filter: blur(4px); z-index: 100; display: flex; align-items: flex-start; justify-content: center; padding-top: 60px; opacity: 0; pointer-events: none; transition: opacity 0.25s var(--ease); }
+.modal-overlay.open { opacity: 1; pointer-events: auto; }
+.modal { background: var(--bg); border-radius: var(--radius-md); width: 100%; max-width: 600px; max-height: 90vh; overflow-y: auto; transform: translateY(30px) scale(0.95); transition: transform 0.35s var(--spring); box-shadow: 0 0 0 1px var(--border), 0 8px 40px rgba(0,0,0,0.5); }
+.modal-overlay.open .modal { transform: translateY(0) scale(1); }
+.modal-head { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.modal-head h2 { font-size: 17px; font-weight: 700; }
+
+.icon-btn { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.15s; color: var(--text); }
+.icon-btn:hover { background: var(--bg-hover); }
+.icon-btn:active { transform: scale(0.9); }
+.icon-btn svg { width: 20px; height: 20px; fill: currentColor; }
+
+.chat-list-item { display: flex; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; align-items: center; animation: chat-in 0.4s var(--ease) backwards; }
+.chat-list-item:hover { background: var(--bg-hover); }
+@keyframes chat-in { from { opacity: 0; transform: translateX(-20px); } to { opacity: 1; transform: translateX(0); } }
+.chat-list-item .meta { flex: 1; min-width: 0; }
+.chat-list-item .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.chat-list-item .name { font-weight: 700; display: flex; align-items: center; gap: 4px; }
+.chat-list-item .preview { color: var(--text-2); font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chat-list-item .time { color: var(--text-2); font-size: 13px; flex-shrink: 0; }
+.chat-list-item .unread { background: var(--accent); color: #fff; font-size: 12px; font-weight: 700; padding: 1px 7px; border-radius: 999px; min-width: 20px; text-align: center; animation: badge-pop 0.4s var(--spring); }
+.chat-avatar-wrap { position: relative; flex-shrink: 0; }
+.chat-avatar-wrap .online { position: absolute; bottom: 0; right: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--success); border: 2px solid var(--bg); animation: online-pulse 2s infinite; }
+@keyframes online-pulse { 0%,100% { box-shadow: 0 0 0 0 rgba(0,186,124,0.5); } 50% { box-shadow: 0 0 0 4px rgba(0,186,124,0); } }
+
+.chat-view { display: flex; flex-direction: column; height: 100vh; position: sticky; top: 0; }
+.chat-header { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--border); background: rgba(0,0,0,0.65); backdrop-filter: blur(12px); }
+[data-theme="light"] .chat-header { background: rgba(255,255,255,0.85); }
+.chat-header .info { flex: 1; min-width: 0; }
+.chat-header .info .name { font-weight: 700; }
+.chat-header .info .status { color: var(--text-2); font-size: 13px; }
+.chat-messages { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.msg-row { display: flex; animation: msg-in 0.35s var(--spring); }
+.msg-row.from-me { justify-content: flex-end; }
+@keyframes msg-in { from { opacity: 0; transform: translateY(12px) scale(0.9); } to { opacity: 1; transform: translateY(0) scale(1); } }
+.msg-bubble { max-width: 70%; padding: 10px 14px; border-radius: 18px; font-size: 15px; line-height: 1.35; word-wrap: break-word; position: relative; }
+.msg-row.to-me .msg-bubble { background: var(--bg-elev); border-bottom-left-radius: 4px; }
+.msg-row.from-me .msg-bubble { background: var(--accent); color: #fff; border-bottom-right-radius: 4px; }
+.msg-time { font-size: 11px; opacity: 0.6; margin-top: 4px; text-align: right; }
+.chat-input-bar { display: flex; align-items: center; gap: 8px; padding: 12px 16px; border-top: 1px solid var(--border); background: var(--bg); }
+.chat-input-bar input { flex: 1; background: var(--bg-elev); border-radius: var(--radius); padding: 12px 16px; font-size: 15px; transition: background 0.2s, box-shadow 0.2s; }
+.chat-input-bar input:focus { background: var(--bg); box-shadow: 0 0 0 2px var(--accent-fade); }
+.chat-send { background: var(--accent); color: #fff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: transform 0.2s var(--spring), background 0.2s; }
+.chat-send:hover { background: var(--accent-hover); transform: scale(1.05); }
+.chat-send:active { transform: scale(0.9); }
+.chat-send svg { width: 20px; height: 20px; fill: currentColor; }
+.typing-indicator { display: flex; gap: 4px; padding: 10px 14px; background: var(--bg-elev); border-radius: 18px; width: fit-content; }
+.typing-indicator span { width: 8px; height: 8px; border-radius: 50%; background: var(--text-2); animation: typing 1.4s infinite; }
+.typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+.typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+@keyframes typing { 0%,60%,100% { transform: translateY(0); opacity: 0.4; } 30% { transform: translateY(-6px); opacity: 1; } }
+
+.notif-item { display: flex; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); cursor: pointer; transition: background 0.15s; animation: notif-in 0.4s var(--ease) backwards; }
+.notif-item:hover { background: var(--bg-hover); }
+@keyframes notif-in { from { opacity: 0; transform: translateX(-16px); } to { opacity: 1; transform: translateX(0); } }
+.notif-icon { width: 32px; flex-shrink: 0; display: flex; justify-content: center; padding-top: 2px; }
+.notif-icon svg { width: 26px; height: 26px; }
+.notif-body { flex: 1; min-width: 0; }
+.notif-avatars { display: flex; margin-bottom: 4px; }
+.notif-avatars .avatar { width: 28px; height: 28px; margin-right: -8px; font-size: 12px; border: 2px solid var(--bg); }
+.notif-text { font-size: 15px; line-height: 1.4; }
+.notif-text b { font-weight: 700; }
+.notif-time { color: var(--text-2); font-size: 13px; margin-top: 4px; }
+
+.profile-header { position: relative; height: 200px; background: linear-gradient(135deg, #1d9bf0 0%, #7856ff 50%, #f4212e 100%); overflow: hidden; }
+.profile-header::before { content: ''; position: absolute; inset: 0; background: radial-gradient(circle at 30% 40%, rgba(255,255,255,0.3) 0%, transparent 50%), radial-gradient(circle at 70% 60%, rgba(255,140,0,0.3) 0%, transparent 50%); animation: header-shine 6s ease-in-out infinite; }
+@keyframes header-shine { 0%,100% { transform: scale(1) rotate(0); } 50% { transform: scale(1.2) rotate(10deg); } }
+.profile-avatar-wrap { padding: 0 16px; margin-top: -68px; display: flex; justify-content: space-between; align-items: flex-end; position: relative; z-index: 1; }
+.profile-avatar { width: 133px; height: 133px; border-radius: 50%; border: 4px solid var(--bg); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 52px; background: #1d9bf0; transition: transform 0.3s var(--spring); }
+.profile-avatar:hover { transform: scale(1.05) rotate(-5deg); }
+.profile-edit-btn { background: transparent; border: 1px solid var(--border); color: var(--text); font-weight: 700; padding: 8px 20px; border-radius: var(--radius); transition: background 0.2s, transform 0.15s; }
+.profile-edit-btn:hover { background: var(--bg-hover); }
+.profile-edit-btn:active { transform: scale(0.95); }
+.profile-info { padding: 12px 16px 16px; }
+.profile-name { font-size: 22px; font-weight: 800; display: flex; align-items: center; gap: 6px; }
+.profile-handle { color: var(--text-2); font-size: 15px; margin-top: 2px; }
+.profile-bio { margin-top: 12px; font-size: 15px; line-height: 1.4; }
+.profile-meta { color: var(--text-2); font-size: 14px; margin-top: 12px; display: flex; flex-wrap: wrap; gap: 16px; }
+.profile-meta-item { display: flex; align-items: center; gap: 4px; }
+.profile-stats { display: flex; gap: 20px; margin-top: 12px; font-size: 14px; }
+.profile-stats b { color: var(--text); font-weight: 700; }
+.profile-stats span { color: var(--text-2); }
+
+.space-card { background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%); border-radius: var(--radius-md); margin: 12px 16px; padding: 20px; position: relative; overflow: hidden; cursor: pointer; transition: transform 0.25s var(--spring), box-shadow 0.3s; animation: space-in 0.5s var(--ease) backwards; }
+.space-card:hover { transform: translateY(-2px); box-shadow: 0 12px 40px rgba(120,86,255,0.3); }
+@keyframes space-in { from { opacity: 0; transform: scale(0.9) translateY(20px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+.space-card::before { content: ''; position: absolute; inset: -50%; background: conic-gradient(from 0deg, transparent, rgba(120,86,255,0.3), transparent 30%); animation: space-glow 8s linear infinite; z-index: 0; }
+@keyframes space-glow { to { transform: rotate(360deg); } }
+.space-content { position: relative; z-index: 1; }
+.space-live { display: inline-flex; align-items: center; gap: 6px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 4px; letter-spacing: 1px; margin-bottom: 12px; }
+.space-live::before { content: ''; width: 6px; height: 6px; border-radius: 50%; background: #fff; animation: live-dot 1.2s infinite; }
+@keyframes live-dot { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.7); } }
+.space-title { color: #fff; font-size: 18px; font-weight: 800; margin-bottom: 8px; line-height: 1.3; }
+.space-hosts { display: flex; align-items: center; gap: 8px; color: rgba(255,255,255,0.7); font-size: 13px; }
+.space-hosts-avatars { display: flex; }
+.space-hosts-avatars .avatar { width: 24px; height: 24px; font-size: 11px; margin-right: -6px; border: 2px solid #1a1a2e; }
+.space-listeners { position: absolute; top: 20px; right: 20px; background: rgba(0,0,0,0.5); color: #fff; font-size: 12px; font-weight: 700; padding: 4px 10px; border-radius: 999px; backdrop-filter: blur(8px); }
+.space-listeners::before { content: '🎧 '; }
+
+.empty { padding: 60px 20px; text-align: center; color: var(--text-2); animation: view-in 0.5s var(--ease); }
+.empty-icon { font-size: 48px; margin-bottom: 12px; animation: float 3s ease-in-out infinite; display: inline-block; }
+@keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+.empty-title { font-weight: 700; color: var(--text); font-size: 18px; margin-bottom: 4px; }
+.empty-desc { font-size: 14px; max-width: 300px; margin: 0 auto; line-height: 1.5; }
+
+.toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 9998; display: flex; flex-direction: column; gap: 8px; align-items: center; pointer-events: none; }
+.toast { background: var(--accent); color: #fff; font-weight: 600; font-size: 14px; padding: 10px 20px; border-radius: var(--radius); animation: toast-in 0.35s var(--spring), toast-out 0.3s var(--ease) 2.2s forwards; box-shadow: 0 4px 20px rgba(29,155,240,0.4); pointer-events: auto; }
+@keyframes toast-in { from { transform: translateY(30px) scale(0.8); opacity: 0; } to { transform: translateY(0) scale(1); opacity: 1; } }
+@keyframes toast-out { to { transform: translateY(20px) scale(0.9); opacity: 0; } }
+
+.theme-toggle { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; transition: background 0.2s, transform 0.3s var(--spring); }
+.theme-toggle:hover { background: var(--bg-hover); transform: rotate(20deg); }
+.theme-toggle svg { width: 20px; height: 20px; fill: currentColor; }
+
+/* ============ MOBILE NAV — APPLE GLASS ============ */
+.mobile-nav {
+  display: none;
+  position: fixed;
+  bottom: max(12px, env(safe-area-inset-bottom));
+  left: 12px; right: 12px;
+  background: rgba(22, 24, 28, 0.72);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(28px) saturate(190%);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 34px;
+  padding: 6px;
+  z-index: 50;
+  justify-content: space-around;
+  align-items: center;
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 0.5px rgba(255, 255, 255, 0.05) inset;
+  transition: opacity 0.3s var(--ease), transform 0.35s var(--spring);
+}
+[data-theme="light"] .mobile-nav {
+  background: rgba(255, 255, 255, 0.75);
+  border-color: rgba(0, 0, 0, 0.06);
+  box-shadow:
+    0 10px 40px rgba(0, 0, 0, 0.12),
+    0 0 0 0.5px rgba(255, 255, 255, 0.7) inset;
+}
+.mobile-nav.hidden {
+  opacity: 0;
+  transform: translateY(120%);
+  pointer-events: none;
+}
+.mobile-nav .nav-item {
+  padding: 10px 12px;
+  margin: 0;
+  flex-direction: column;
+  gap: 0;
+  font-size: 0;
+  padding-right: 12px;
+  color: var(--text-2);
+  border-radius: 26px;
+  transition: color 0.2s var(--ease), background 0.25s var(--ease), transform 0.2s var(--spring);
+  position: relative;
+  min-width: 52px;
+  justify-content: center;
+}
+.mobile-nav .nav-item:active { transform: scale(0.9); }
+.mobile-nav .nav-item.active {
+  color: var(--accent);
+  background: var(--accent-fade);
+}
+.mobile-nav .nav-item svg {
+  width: 23px; height: 23px;
+  transition: transform 0.25s var(--spring);
+}
+.mobile-nav .nav-item.active svg { transform: scale(1.05); }
+.mobile-nav .nav-item .badge {
+  position: absolute;
+  top: 4px;
+  left: auto;
+  right: 6px;
+  font-size: 9px;
+  padding: 0 4px;
+  min-width: 15px;
+  height: 15px;
+  line-height: 15px;
+  text-align: center;
+  box-shadow: 0 0 0 2px rgba(22,24,28,0.9);
+}
+[data-theme="light"] .mobile-nav .nav-item .badge { box-shadow: 0 0 0 2px rgba(255,255,255,0.9); }
+
+/* ============ RESPONSIVE ============ */
+@media (max-width: 1100px) { .sidebar-right { display: none; } }
+@media (max-width: 700px) {
+  .app { flex-direction: column; }
+  .sidebar-left { display: none; }
+  .main { width: 100%; border: none; padding-bottom: 100px; }
+  .main.chat-mode { padding-bottom: 0; }
+  .mobile-nav { display: flex; }
+  .post { padding: 10px 12px; gap: 10px; }
+  .composer { padding: 10px 12px; }
+  .modal { border-radius: 0; max-height: 100vh; }
+  .modal-overlay { padding-top: 0; align-items: stretch; }
+  .toast-container { bottom: calc(90px + env(safe-area-inset-bottom)); }
+  .profile-avatar { width: 100px; height: 100px; font-size: 40px; }
+  .loader-brand { font-size: 76px; letter-spacing: -3px; }
+  .loader-greeting { font-size: 56px; }
+  .chat-view { height: 100vh; }
+}
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: var(--text-2); }
+
+.ripple { position: absolute; border-radius: 50%; background: rgba(255,255,255,0.4); transform: scale(0); animation: ripple 0.6s ease-out; pointer-events: none; }
+@keyframes ripple { to { transform: scale(4); opacity: 0; } }
+</style>
+</head>
+<body>
+
+<!-- MINIMAL LOADER -->
+<div id="loader">
+  <div class="loader-brand">TEN</div>
+  <div class="loader-greeting">
+    <span>п</span><span>р</span><span>и</span><span>в</span><span>е</span><span>т</span>
+  </div>
+  <div class="loader-dot"></div>
+</div>
+
+<div class="app" id="app">
+  <nav class="sidebar-left" id="left-nav"></nav>
+  <main class="main" id="main"></main>
+  <aside class="sidebar-right" id="right-sidebar"></aside>
+</div>
+
+<nav class="mobile-nav" id="mobile-nav"></nav>
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+/* ============ LOADER DISMISS ============ */
+setTimeout(() => {
+  const loader = document.getElementById('loader');
+  loader.classList.add('hide');
+  setTimeout(() => loader.remove(), 800);
+}, 2600);
+
+/* ============ STATE ============ */
+const USERS = {
+  me:     { name: 'TEN User',      handle: 'ten_user',   color: '#1d9bf0', verified: false, bio: 'Строю будущее в TEN. Разработчик, мечтатель, человек.', following: 142, followers: 386, location: 'Москва', link: 'ten.social' },
+  ten:    { name: 'TEN',           handle: 'ten',        color: '#000',    verified: true,  bio: 'Официальный аккаунт TEN. Свобода слова, скорость, прозрачность.', following: 12, followers: 142300, location: 'Интернет' },
+  anna:   { name: 'Анна Смирнова', handle: 'annasm',     color: '#e0245e', verified: true,  bio: 'Frontend-разработчик. Пишу про код, дизайн и жизнь.', following: 230, followers: 5420, location: 'Санкт-Петербург' },
+  devops: { name: 'DevOps Guru',   handle: 'devopsguru', color: '#17bf63', verified: false, bio: 'Kubernetes, Kafka, мониторинг. Строю инфраструктуру для соцсетей.', following: 87, followers: 2103 },
+  maria:  { name: 'Мария Козлова', handle: 'maria_k',    color: '#794bc4', verified: false, bio: 'Дизайнер интерфейсов. Люблю чистую типографику и анимации.', following: 512, followers: 1874 },
+  ai:     { name: 'AI Daily',      handle: 'aidaily',    color: '#ffad1f', verified: true,  bio: 'Ежедневный дайджест новостей ИИ. Треды, обзоры, мнения.', following: 45, followers: 28900 },
+  tech:   { name: 'Tech Insider',  handle: 'techinsider', color: '#1d9bf0', verified: true,  bio: 'Инсайды из мира технологий. Без воды.', following: 320, followers: 47800 },
+};
+
+const TRENDS = [
+  { cat: 'Технологии · в тренде', name: '#TENLaunch', count: '42,1 тыс. постов' },
+  { cat: 'В тренде в России', name: '#нейросети', count: '18,7 тыс. постов' },
+  { cat: 'Технологии · в тренде', name: '#TypeScript', count: '9 231 пост' },
+  { cat: 'В тренде', name: '#WebDev', count: '7 845 постов' },
+  { cat: 'Спорт · в тренде', name: '#футбол', count: '5 102 поста' },
+  { cat: 'В тренде в мире', name: '#AI', count: '134 тыс. постов' },
+];
+
+let state = {
+  theme: 'dark',
+  view: 'home',
+  homeTab: 'foryou',
+  notifTab: 'all',
+  profileTab: 'posts',
+  activeChat: null,
+  following: new Set(['anna', 'devops', 'maria', 'ai']),
+  liked: new Set(),
+  reposted: new Set(),
+  bookmarked: new Set(),
+  chats: [
+    { id: 1, user: 'anna', messages: [
+      { from: 'anna', text: 'Привет! Видел новый релиз TEN? 🚀', time: '14:32' },
+      { from: 'me', text: 'Да, выглядит потрясающе. Особенно анимация загрузки', time: '14:33' },
+      { from: 'anna', text: 'Ага! Дизайнеры постарались. Пойдём в Spaces в 18:00?', time: '14:35' },
+    ], unread: 1 },
+    { id: 2, user: 'devops', messages: [
+      { from: 'devops', text: 'Kubernetes кластер подняли. Всё стабильно', time: '12:10' },
+      { from: 'me', text: 'Отлично! Спасибо за работу 🔥', time: '12:15' },
+    ], unread: 0 },
+    { id: 3, user: 'maria', messages: [
+      { from: 'maria', text: 'Отправила макеты профиля. Посмотри, пожалуйста', time: '10:02' },
+    ], unread: 2 },
+    { id: 4, user: 'ai', messages: [
+      { from: 'ai', text: 'Новый тред готов. Публикую в 20:00', time: 'Вчера' },
+    ], unread: 0 },
+    { id: 5, user: 'tech', messages: [
+      { from: 'tech', text: 'Инсайд: TEN запускает Spaces на следующей неделе', time: 'Вчера' },
+    ], unread: 0 },
+  ],
+};
+
+let posts = [
+  { id: 1, author: 'ten', text: 'Добро пожаловать в TEN — новую социальную сеть.\n\nКороткие посты. Живые обсуждения. Прозрачные правила.\n\n#TENLaunch #нейросети', time: 5, likes: 1240, reposts: 342, replies: 89 },
+  { id: 2, author: 'anna', text: 'Начинаю вести дневник разработки TEN прямо здесь. Первая запись: выбрали Go + PostgreSQL + Redis для бэкенда. Гибридный fan-out — обязателен с первого дня. #TENLaunch', time: 18, likes: 421, reposts: 87, replies: 23 },
+  { id: 3, author: 'devops', text: 'Kubernetes, Kafka, Elasticsearch. Классика для соцсети. Главное — не забыть про мониторинг с первого дня. Prometheus + Grafana спасают. #WebDev', time: 42, likes: 156, reposts: 34, replies: 12 },
+  { id: 4, author: 'ai', text: 'Обзор недели в AI:\n\n• Новые модели для рекомендаций\n• Эмбеддинги вместо коллаборативной фильтрации\n• Мульти-таск ранжирование в проде\n\nПодробнее в треде ниже 🧵', time: 65, likes: 892, reposts: 234, replies: 45 },
+  { id: 5, author: 'tech', text: 'Инсайд: команды, которые строят соцсети, всё чаще отказываются от чистого push-подхода к лентам. Гибридный (push + pull) — новый стандарт для масштабируемых timeline.', time: 120, likes: 234, reposts: 56, replies: 18 },
+  { id: 6, author: 'maria', text: 'Пятничный вопрос: какой стек вы бы выбрали для нового соцмедиа-проекта в 2026? Голосуем в комментариях 👇\n\n#нейросети #WebDev', time: 180, likes: 67, reposts: 12, replies: 34 },
+];
+
+const NOTIFICATIONS = [
+  { type: 'like', users: ['anna', 'devops'], text: '<b>Анна Смирнова</b> и <b>DevOps Guru</b> лайкнули ваш пост', post: 'Начинаю вести дневник разработки TEN...', time: '2 мин' },
+  { type: 'follow', users: ['tech'], text: '<b>Tech Insider</b> подписался на вас', time: '15 мин' },
+  { type: 'repost', users: ['ai'], text: '<b>AI Daily</b> сделал репост вашего поста', post: 'Обзор недели в AI...', time: '1 ч' },
+  { type: 'reply', users: ['maria'], text: '<b>Мария Козлова</b> ответила на ваш пост', post: 'Пятничный вопрос...', time: '2 ч' },
+  { type: 'mention', users: ['anna'], text: '<b>Анна Смирнова</b> упомянула вас в посте', post: '@ten_user, посмотри это! #WebDev', time: '3 ч' },
+  { type: 'like', users: ['ten'], text: '<b>TEN</b> лайкнул ваш пост', post: 'Добро пожаловать в TEN...', time: '5 ч' },
+];
+
+const SPACES = [
+  { title: 'Будущее соцсетей: TEN и другие', hosts: ['ten', 'anna'], listeners: 1247 },
+  { title: 'Kubernetes в продакшене — опыт и боль', hosts: ['devops'], listeners: 432 },
+  { title: 'Дизайн интерфейсов 2026: куда движемся', hosts: ['maria', 'anna'], listeners: 876 },
+];
+
+
+/* ============ API CLIENT ============ */
+const API_BASE = (location.port === '3000' || location.hostname === 'localhost') 
+  ? ''  // same origin when served by backend
+  : 'http://localhost:3000';
+
+let authToken = localStorage.getItem('ten_token') || null;
+let currentUser = null;
+
+async function api(path, options = {}) {
+  const headers = { 'Content-Type': 'application/json', ...(options.headers || {}) };
+  if (authToken) headers['Authorization'] = 'Bearer ' + authToken;
+  try {
+    const res = await fetch(API_BASE + path, { ...options, headers });
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) throw new Error(data.error || res.statusText);
+    return data;
+  } catch (e) {
+    console.warn('API error', path, e.message);
+    throw e;
+  }
+}
+
+async function tryLoginDemo() {
+  if (authToken) {
+    try {
+      const { user } = await api('/api/me');
+      currentUser = user;
+      return true;
+    } catch { authToken = null; localStorage.removeItem('ten_token'); }
+  }
+  return false;
+}
+
+// Hydrate posts from API if possible
+async function hydrateFromApi() {
+  try {
+    const { posts: remote } = await api('/api/posts?limit=30');
+    if (remote && remote.length) {
+      // Map to internal shape
+      posts = remote.map((p, i) => ({
+        id: p.id,
+        author: p.author.handle === 'ten_user' ? 'me' : (Object.keys(USERS).find(k => USERS[k].handle === p.author.handle) || p.author.handle),
+        text: p.text,
+        time: Math.max(1, Math.floor((Date.now() - new Date(p.created_at).getTime()) / 60000)),
+        likes: p.like_count,
+        reposts: p.repost_count,
+        replies: p.reply_count,
+        _remoteId: p.id,
+        liked: p.liked,
+        bookmarked: p.bookmarked,
+      }));
+      // Update liked/bookmarked sets
+      state.liked = new Set(posts.filter(p => p.liked).map(p => p.id));
+      state.bookmarked = new Set(posts.filter(p => p.bookmarked).map(p => p.id));
+      console.log('Hydrated', posts.length, 'posts from API');
+      return true;
+    }
+  } catch (e) {
+    console.log('Running in offline/demo mode (API unavailable)');
+  }
+  return false;
+}
+
+
+/* ============ HELPERS ============ */
+const $ = sel => document.querySelector(sel);
+const $$ = sel => document.querySelectorAll(sel);
+
+function escapeHtml(s) { return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function linkify(text) {
+  return escapeHtml(text)
+    .replace(/(#[\wа-яА-ЯёЁ]+)/g, '<span class="hashtag">$1</span>')
+    .replace(/(@\w+)/g, '<span class="mention">$1</span>')
+    .replace(/\n/g, '<br>');
+}
+function formatCount(n) {
+  if (n >= 1000000) return (n/1000000).toFixed(1).replace('.0','') + 'М';
+  if (n >= 1000) return (n/1000).toFixed(1).replace('.0','') + 'К';
+  return String(n);
+}
+function formatTime(min) {
+  if (min < 1) return 'сейчас';
+  if (min < 60) return min + ' мин';
+  if (min < 1440) return Math.floor(min/60) + ' ч';
+  return Math.floor(min/1440) + ' д';
+}
+function initial(name) { return name.trim().charAt(0).toUpperCase(); }
+
+function toast(msg) {
+  const el = document.createElement('div');
+  el.className = 'toast';
+  el.textContent = msg;
+  $('#toast-container').appendChild(el);
+  setTimeout(() => el.remove(), 2600);
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.nav-item, .btn-post, .follow-btn, .composer-submit');
+  if (!btn) return;
+  const rect = btn.getBoundingClientRect();
+  const size = Math.max(rect.width, rect.height);
+  const ripple = document.createElement('span');
+  ripple.className = 'ripple';
+  ripple.style.width = ripple.style.height = size + 'px';
+  ripple.style.left = (e.clientX - rect.left - size/2) + 'px';
+  ripple.style.top = (e.clientY - rect.top - size/2) + 'px';
+  btn.style.position = 'relative';
+  btn.style.overflow = 'hidden';
+  btn.appendChild(ripple);
+  setTimeout(() => ripple.remove(), 600);
+});
+
+/* ============ VIEWS ============ */
+const VIEWS = {};
+
+VIEWS.home = () => {
+  let visible;
+  if (state.homeTab === 'following') {
+    visible = posts.filter(p => state.following.has(p.author) || p.author === 'me');
+  } else {
+    visible = [...posts];
+  }
+  const empty = visible.length === 0 ? `
+    <div class="empty">
+      <div class="empty-icon">👥</div>
+      <div class="empty-title">Пока пусто</div>
+      <div class="empty-desc">Подпишитесь на кого-нибудь, чтобы видеть их посты в этой ленте</div>
+    </div>` : '';
+  return `
+    <div class="main-header">
+      <div class="header-top">
+        <h1>Главная</h1>
+        <button class="theme-toggle" onclick="toggleTheme()" title="Тема"><svg id="theme-icon" viewBox="0 0 24 24"></svg></button>
+      </div>
+      <div class="tabs">
+        <button class="tab ${state.homeTab==='foryou'?'active':''}" onclick="switchHomeTab('foryou')">Для вас</button>
+        <button class="tab ${state.homeTab==='following'?'active':''}" onclick="switchHomeTab('following')">Подписки</button>
+      </div>
+    </div>
+    <div class="composer">
+      <div class="avatar" style="background:#1d9bf0">T</div>
+      <div class="composer-body">
+        <textarea placeholder="Что происходит?!" onclick="openComposer()" readonly rows="1" style="cursor:pointer"></textarea>
+      </div>
+    </div>
+    ${empty}
+    ${visible.map((p, i) => renderPost(p, i)).join('')}
+  `;
+};
+
+function renderPost(p, index = 0) {
+  const u = USERS[p.author] || { name: 'Unknown', handle: 'unknown', color: '#666', verified: false };
+  const liked = state.liked.has(p.id);
+  const reposted = state.reposted.has(p.id);
+  const bookmarked = state.bookmarked.has(p.id);
+  const likes = p.likes + (liked ? 1 : 0);
+  const reposts = p.reposts + (reposted ? 1 : 0);
+  return `
+    <article class="post" data-id="${p.id}" style="animation-delay:${index * 40}ms" onclick="openThread(${p.id}, event)">
+      <div class="avatar" style="background:${u.color}">${initial(u.name)}</div>
+      <div class="post-body">
+        <div class="post-head">
+          <span class="post-name">${escapeHtml(u.name)}</span>
+          ${u.verified ? `<svg class="verified" viewBox="0 0 24 24"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.918-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.337 2.25c-.416-.165-.866-.25-1.336-.25-2.21 0-3.918 1.79-3.918 4 0 .495.084.965.238 1.4-1.273.65-2.148 2.02-2.148 3.6 0 1.41.695 2.66 1.76 3.44-.19.46-.29.96-.29 1.48 0 2.21 1.71 4 3.918 4 .47 0 .92-.085 1.336-.25C9.18 21.585 10.49 22.5 12 22.5s2.82-.915 3.337-2.25c.416.165.866.25 1.336.25 2.21 0 3.918-1.79 3.918-4 0-.52-.1-1.02-.29-1.48 1.065-.78 1.76-2.03 1.76-3.44zM10.5 16.5l-3.5-3.5 1.41-1.41L10.5 13.67l4.59-4.59L16.5 10.5l-6 6z"/></svg>` : ''}
+          <span class="post-handle">@${u.handle}</span>
+          <span class="post-time">${formatTime(p.time)}</span>
+        </div>
+        <div class="post-text">${linkify(p.text)}</div>
+        <div class="post-actions" onclick="event.stopPropagation()">
+          <button class="action reply" onclick="replyTo(${p.id}, event)" title="Ответить">
+            <svg viewBox="0 0 24 24"><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01z"/></svg>
+            <span>${formatCount(p.replies)}</span>
+          </button>
+          <button class="action repost ${reposted?'reposted':''}" onclick="toggleRepost(${p.id}, event)" title="Репост">
+            <svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg>
+            <span>${formatCount(reposts)}</span>
+          </button>
+          <button class="action like ${liked?'liked':''}" onclick="toggleLike(${p.id}, event)" title="Нравится">
+            <svg viewBox="0 0 24 24"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91zm4.187 7.69c-1.351 2.48-4.001 5.12-8.379 7.67l-.503.3-.504-.3c-4.379-2.55-7.029-5.19-8.382-7.67-1.36-2.5-1.41-4.86-.514-6.67.887-1.79 2.647-2.91 4.601-3.01 1.651-.09 3.368.56 4.798 2.01 1.429-1.45 3.146-2.1 4.796-2.01 1.954.1 3.714 1.22 4.601 3.01.896 1.81.846 4.17-.514 6.67z"/></svg>
+            <span>${formatCount(likes)}</span>
+          </button>
+          <button class="action bookmark ${bookmarked?'bookmarked':''}" onclick="toggleBookmark(${p.id}, event)" title="В закладки">
+            <svg viewBox="0 0 24 24"><path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5zM6.5 4c-.276 0-.5.22-.5.5v14.56l6-4.29 6 4.29V4.5c0-.28-.224-.5-.5-.5h-11z"/></svg>
+          </button>
+          <button class="action share" onclick="event.stopPropagation();toast('Скопировать ссылку')" title="Поделиться">
+            <svg viewBox="0 0 24 24"><path d="M12 2.59l5.7 5.7-1.41 1.42L13 6.41V16h-2V6.41l-3.3 3.3-1.41-1.42L12 2.59zM21 15l-.02 3.51c0 1.38-1.12 2.49-2.5 2.49H5.5C4.11 21 3 19.88 3 18.5V15h2v3.5c0 .28.22.5.5.5h12.98c.28 0 .5-.22.5-.5L19 15h2z"/></svg>
+          </button>
+        </div>
+      </div>
+    </article>
+  `;
+}
+
+VIEWS.explore = () => `
+  <div class="main-header">
+    <div class="header-top">
+      <h1>Обзор</h1>
+      <button class="theme-toggle" onclick="toggleTheme()"><svg id="theme-icon" viewBox="0 0 24 24"></svg></button>
+    </div>
+    <div style="padding:8px 16px 12px">
+      <div class="search-box" style="margin:0">
+        <svg viewBox="0 0 24 24"><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5z"/></svg>
+        <input type="text" placeholder="Поиск в TEN" onkeydown="if(event.key==='Enter')toast('Поиск: '+this.value)">
+      </div>
+    </div>
+  </div>
+  <div class="card" style="margin:12px 16px">
+    <div class="card-title">Что происходит</div>
+    ${TRENDS.map((t,i) => `
+      <div class="trend" style="animation:post-in 0.4s ease ${i*50}ms backwards" onclick="toast('${t.name}')">
+        <div class="trend-meta">${t.cat}</div>
+        <div class="trend-name">${t.name}</div>
+        <div class="trend-count">${t.count}</div>
+      </div>
+    `).join('')}
+  </div>
+  <div class="card" style="margin:12px 16px">
+    <div class="card-title">Популярные посты</div>
+    ${posts.slice(0, 3).map((p,i) => renderPost(p, i)).join('')}
+  </div>
+`;
+
+VIEWS.notifications = () => {
+  const filtered = state.notifTab === 'mentions' ? NOTIFICATIONS.filter(n => n.type === 'mention') : NOTIFICATIONS;
+  return `
+    <div class="main-header">
+      <div class="header-top"><h1>Уведомления</h1>
+        <button class="theme-toggle" onclick="toggleTheme()"><svg id="theme-icon" viewBox="0 0 24 24"></svg></button>
+      </div>
+      <div class="tabs">
+        <button class="tab ${state.notifTab==='all'?'active':''}" onclick="switchNotifTab('all')">Все</button>
+        <button class="tab ${state.notifTab==='mentions'?'active':''}" onclick="switchNotifTab('mentions')">Упоминания</button>
+      </div>
+    </div>
+    ${filtered.length === 0 ? `<div class="empty"><div class="empty-icon">🔔</div><div class="empty-title">Здесь пока пусто</div><div class="empty-desc">Когда вас упомянут — увидите здесь</div></div>` : ''}
+    ${filtered.map((n, i) => renderNotification(n, i)).join('')}
+  `;
+};
+
+function renderNotification(n, i) {
+  const iconMap = {
+    like: { color: '#f4212e', svg: '<path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/>' },
+    follow: { color: '#1d9bf0', svg: '<path d="M5.651 19h12.698c-.337-1.8-1.023-3.21-1.945-4.19C15.318 13.65 13.838 13 12 13s-3.317.65-4.404 1.81c-.922.98-1.608 2.39-1.945 4.19zm.486-5.56C7.627 11.85 9.648 11 12 11s4.373.85 5.863 2.44c1.477 1.58 2.366 3.8 2.632 6.46l.11 1.1H3.395l.11-1.1c.266-2.66 1.155-4.88 2.632-6.46zM12 4c-1.105 0-2 .9-2 2s.895 2 2 2 2-.9 2-2-.895-2-2-2zM8 6c0-2.21 1.791-4 4-4s4 1.79 4 4-1.791 4-4 4-4-1.79-4-4z"/>' },
+    repost: { color: '#00ba7c', svg: '<path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/>' },
+    reply: { color: '#1d9bf0', svg: '<path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01z"/>' },
+    mention: { color: '#1d9bf0', svg: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/>' },
+  };
+  const ic = iconMap[n.type];
+  return `
+    <div class="notif-item" style="animation-delay:${i*60}ms" onclick="toast('${n.type}')">
+      <div class="notif-icon" style="color:${ic.color}"><svg viewBox="0 0 24 24" fill="currentColor">${ic.svg}</svg></div>
+      <div class="notif-body">
+        <div class="notif-avatars">
+          ${n.users.map(u => `<div class="avatar" style="background:${USERS[u].color}">${initial(USERS[u].name)}</div>`).join('')}
+        </div>
+        <div class="notif-text">${n.text}</div>
+        ${n.post ? `<div class="notif-text" style="color:var(--text-2);font-size:14px;margin-top:4px">${escapeHtml(n.post)}</div>` : ''}
+        <div class="notif-time">${n.time}</div>
+      </div>
+    </div>
+  `;
+}
+
+VIEWS.messages = () => {
+  if (state.activeChat) return renderChatView();
+  return `
+    <div class="main-header">
+      <div class="header-top"><h1>Сообщения</h1>
+        <button class="theme-toggle" onclick="toggleTheme()"><svg id="theme-icon" viewBox="0 0 24 24"></svg></button>
+      </div>
+    </div>
+    ${state.chats.map((c, i) => {
+      const u = USERS[c.user];
+      const last = c.messages[c.messages.length - 1];
+      return `
+        <div class="chat-list-item" style="animation-delay:${i*60}ms" onclick="openChat(${c.id})">
+          <div class="chat-avatar-wrap">
+            <div class="avatar" style="background:${u.color};width:48px;height:48px;font-size:18px">${initial(u.name)}</div>
+            ${i < 2 ? '<div class="online"></div>' : ''}
+          </div>
+          <div class="meta">
+            <div class="top">
+              <div class="name">${escapeHtml(u.name)} ${u.verified ? '<svg class="verified" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.918-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.337 2.25c-.416-.165-.866-.25-1.336-.25-2.21 0-3.918 1.79-3.918 4 0 .495.084.965.238 1.4-1.273.65-2.148 2.02-2.148 3.6 0 1.41.695 2.66 1.76 3.44-.19.46-.29.96-.29 1.48 0 2.21 1.71 4 3.918 4 .47 0 .92-.085 1.336-.25C9.18 21.585 10.49 22.5 12 22.5s2.82-.915 3.337-2.25c.416.165.866.25 1.336.25 2.21 0 3.918-1.79 3.918-4 0-.52-.1-1.02-.29-1.48 1.065-.78 1.76-2.03 1.76-3.44zM10.5 16.5l-3.5-3.5 1.41-1.41L10.5 13.67l4.59-4.59L16.5 10.5l-6 6z"/></svg>' : ''}</div>
+              <div class="time">${last.time}</div>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:2px">
+              <div class="preview">${last.from === 'me' ? 'Вы: ' : ''}${escapeHtml(last.text)}</div>
+              ${c.unread > 0 ? `<div class="unread">${c.unread}</div>` : ''}
+            </div>
+          </div>
+        </div>
+      `;
+    }).join('')}
+  `;
+};
+
+function renderChatView() {
+  const chat = state.chats.find(c => c.id === state.activeChat);
+  const u = USERS[chat.user];
+  return `
+    <div class="chat-view">
+      <div class="chat-header">
+        <button class="icon-btn" onclick="closeChat()"><svg viewBox="0 0 24 24"><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"/></svg></button>
+        <div class="avatar" style="background:${u.color}">${initial(u.name)}</div>
+        <div class="info">
+          <div class="name">${escapeHtml(u.name)}</div>
+          <div class="status">@${u.handle} · в сети</div>
+        </div>
+      </div>
+      <div class="chat-messages" id="chat-messages">
+        ${chat.messages.map(m => `
+          <div class="msg-row ${m.from === 'me' ? 'from-me' : 'to-me'}">
+            <div class="msg-bubble">
+              ${escapeHtml(m.text)}
+              <div class="msg-time">${m.time}</div>
+            </div>
+          </div>
+        `).join('')}
+      </div>
+      <div class="chat-input-bar">
+        <input type="text" id="chat-input" placeholder="Начните сообщение..." onkeydown="if(event.key==='Enter')sendChatMessage()">
+        <button class="chat-send" onclick="sendChatMessage()"><svg viewBox="0 0 24 24"><path d="M2.504 21.866l.526-2.108C3.04 19.719 4 15.823 4 12s-.96-7.719-.97-7.757l-.527-2.109L22.236 12 2.504 21.866zM5.981 13c-.072 1.962-.34 3.833-.583 5.183L17.764 12 5.398 5.818c.242 1.349.51 3.221.583 5.182h7.019v2H5.981z"/></svg></button>
+      </div>
+    </div>
+  `;
+}
+
+VIEWS.bookmarks = () => {
+  const b = posts.filter(p => state.bookmarked.has(p.id));
+  return `
+    <div class="main-header">
+      <div class="header-top"><h1>Закладки</h1>
+        <button class="theme-toggle" onclick="toggleTheme()"><svg id="theme-icon" viewBox="0 0 24 24"></svg></button>
+      </div>
+    </div>
+    ${b.length === 0 ? `<div class="empty"><div class="empty-icon">🔖</div><div class="empty-title">Закладок пока нет</div><div class="empty-desc">Сохраняйте посты, чтобы вернуться к ним позже</div></div>` : b.map((p,i) => renderPost(p, i)).join('')}
+  `;
+};
+
+VIEWS.spaces = () => `
+  <div class="main-header">
+    <div class="header-top"><h1>Пространства</h1>
+      <button class="theme-toggle" onclick="toggleTheme()"><svg id="theme-icon" viewBox="0 0 24 24"></svg></button>
+    </div>
+  </div>
+  <div style="padding:16px">
+    <div style="font-size:15px;color:var(--text-2);margin-bottom:12px">🎧 Аудио-комнаты в реальном времени</div>
+    ${SPACES.map((s, i) => `
+      <div class="space-card" style="animation-delay:${i*120}ms;margin:0 0 12px 0" onclick="joinSpace('${s.title}')">
+        <div class="space-listeners">${formatCount(s.listeners)}</div>
+        <div class="space-content">
+          <div class="space-live">LIVE</div>
+          <div class="space-title">${escapeHtml(s.title)}</div>
+          <div class="space-hosts">
+            <div class="space-hosts-avatars">
+              ${s.hosts.map(h => `<div class="avatar" style="background:${USERS[h].color}">${initial(USERS[h].name)}</div>`).join('')}
+            </div>
+            <span>· ведут ${s.hosts.map(h => USERS[h].name).join(', ')}</span>
+          </div>
+        </div>
+      </div>
+    `).join('')}
+  </div>
+`;
+
+VIEWS.profile = () => {
+  const u = USERS.me;
+  const myPosts = posts.filter(p => p.author === 'me');
+  const tabContent = state.profileTab === 'posts'
+    ? (myPosts.length === 0 ? `<div class="empty"><div class="empty-icon">📝</div><div class="empty-title">Постов пока нет</div><div class="empty-desc">Опубликуйте первый пост!</div></div>` : myPosts.map((p,i) => renderPost(p, i)).join(''))
+    : state.profileTab === 'replies'
+      ? `<div class="empty"><div class="empty-icon">💬</div><div class="empty-title">Ответов пока нет</div><div class="empty-desc">Ваши ответы появятся здесь</div></div>`
+      : state.profileTab === 'media'
+        ? `<div class="empty"><div class="empty-icon">🖼️</div><div class="empty-title">Медиа нет</div><div class="empty-desc">Фото и видео из ваших постов</div></div>`
+        : `<div class="empty"><div class="empty-icon">❤️</div><div class="empty-title">Лайков нет</div><div class="empty-desc">Здесь появятся ваши лайки</div></div>`;
+
+  return `
+    <div class="main-header">
+      <div class="header-top">
+        <button class="icon-btn" onclick="navigate('home')"><svg viewBox="0 0 24 24"><path d="M7.414 13l5.043 5.04-1.414 1.42L3.586 12l7.457-7.46 1.414 1.42L7.414 11H21v2H7.414z"/></svg></button>
+        <div style="flex:1"><div style="font-weight:700;font-size:17px">${u.name}</div><div style="color:var(--text-2);font-size:13px">${myPosts.length} постов</div></div>
+        <button class="theme-toggle" onclick="toggleTheme()"><svg id="theme-icon" viewBox="0 0 24 24"></svg></button>
+      </div>
+    </div>
+    <div class="profile-header"></div>
+    <div class="profile-avatar-wrap">
+      <div class="profile-avatar">T</div>
+      <button class="profile-edit-btn" onclick="toast('Редактирование профиля')">Изменить</button>
+    </div>
+    <div class="profile-info">
+      <div class="profile-name">${u.name}</div>
+      <div class="profile-handle">@${u.handle}</div>
+      <div class="profile-bio">${escapeHtml(u.bio)}</div>
+      <div class="profile-meta">
+        <div class="profile-meta-item">📍 ${u.location}</div>
+        <div class="profile-meta-item">🔗 <a href="#">${u.link}</a></div>
+      </div>
+      <div class="profile-stats">
+        <div><b>${u.following}</b> <span>подписок</span></div>
+        <div><b>${u.followers}</b> <span>подписчиков</span></div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab ${state.profileTab==='posts'?'active':''}" onclick="switchProfileTab('posts')">Посты</button>
+      <button class="tab ${state.profileTab==='replies'?'active':''}" onclick="switchProfileTab('replies')">Ответы</button>
+      <button class="tab ${state.profileTab==='media'?'active':''}" onclick="switchProfileTab('media')">Медиа</button>
+      <button class="tab ${state.profileTab==='likes'?'active':''}" onclick="switchProfileTab('likes')">Лайки</button>
+    </div>
+    ${tabContent}
+  `;
+};
+
+/* ============ NAVIGATION ============ */
+function navigate(view) {
+  state.view = view;
+  state.activeChat = null;
+  renderApp();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+function switchHomeTab(tab) { state.homeTab = tab; renderApp(); }
+function switchNotifTab(tab) { state.notifTab = tab; renderApp(); }
+function switchProfileTab(tab) { state.profileTab = tab; renderApp(); }
+
+function renderApp() {
+  const mainEl = $('#main');
+  mainEl.innerHTML = VIEWS[state.view]();
+  mainEl.classList.toggle('chat-mode', !!state.activeChat);
+  mainEl.classList.remove('view-enter');
+  void mainEl.offsetWidth;
+  mainEl.classList.add('view-enter');
+  renderLeftNav();
+  renderRightSidebar();
+  renderMobileNav();
+  updateThemeIcon();
+  if (state.activeChat) {
+    setTimeout(() => {
+      const el = document.getElementById('chat-messages');
+      if (el) el.scrollTop = el.scrollHeight;
+    }, 50);
+  }
+}
+
+function renderLeftNav() {
+  const items = [
+    { view: 'home', icon: '<path d="M12 1.696L.622 8.807l1.06 1.696L3 9.679V19.5C3 20.881 4.119 22 5.5 22h13c1.381 0 2.5-1.119 2.5-2.5V9.679l1.318.824 1.06-1.696L12 1.696z"/>', label: 'Главная' },
+    { view: 'explore', icon: '<path d="M10.25 3.75a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM1.75 10.25a8.5 8.5 0 1 1 15.176 5.262l4.781 4.781-1.414 1.414-4.781-4.781A8.5 8.5 0 0 1 1.75 10.25z"/>', label: 'Обзор' },
+    { view: 'notifications', icon: '<path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>', label: 'Уведомления', badge: 3 },
+    { view: 'messages', icon: '<path d="M1.998 5.5c0-1.381 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.119 2.5 2.5v13c0 1.381-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.119-2.5-2.5v-13z"/>', label: 'Сообщения', badge: 3 },
+    { view: 'bookmarks', icon: '<path d="M4 4.5C4 3.12 5.119 2 6.5 2h11C18.881 2 20 3.12 20 4.5v18.44l-8-5.71-8 5.71V4.5z"/>', label: 'Закладки' },
+    { view: 'spaces', icon: '<path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 14H9V8h2v8zm4 0h-2V8h2v8z"/>', label: 'Пространства' },
+    { view: 'profile', icon: '<path d="M5.651 19h12.698c-.337-1.8-1.023-3.21-1.945-4.19C15.318 13.65 13.838 13 12 13s-3.317.65-4.404 1.81c-.922.98-1.608 2.39-1.945 4.19zm.486-5.56C7.627 11.85 9.648 11 12 11s4.373.85 5.863 2.44c1.477 1.58 2.366 3.8 2.632 6.46l.11 1.1H3.395l.11-1.1c.266-2.66 1.155-4.88 2.632-6.46zM12 4c-1.105 0-2 .9-2 2s.895 2 2 2 2-.9 2-2-.895-2-2-2zM8 6c0-2.21 1.791-4 4-4s4 1.79 4 4-1.791 4-4 4-4-1.79-4-4z"/>', label: 'Профиль' },
+  ];
+  $('#left-nav').innerHTML = `
+    <div class="logo" onclick="navigate('home')">T</div>
+    ${items.map(it => `
+      <button class="nav-item ${state.view===it.view?'active':''}" onclick="navigate('${it.view}')">
+        <svg viewBox="0 0 24 24">${it.icon}</svg>
+        <span>${it.label}</span>
+        ${it.badge ? `<span class="badge pulse">${it.badge}</span>` : ''}
+      </button>
+    `).join('')}
+    <button class="btn-post" onclick="openComposer()">Опубликовать</button>
+    <div class="user-chip" onclick="navigate('profile')">
+      <div class="avatar" style="background:#1d9bf0">T</div>
+      <div class="meta"><div class="name">TEN User</div><div class="handle">@ten_user</div></div>
+    </div>
+  `;
+}
+
+function renderMobileNav() {
+  const items = [
+    { view: 'home', icon: '<path d="M12 1.696L.622 8.807l1.06 1.696L3 9.679V19.5C3 20.881 4.119 22 5.5 22h13c1.381 0 2.5-1.119 2.5-2.5V9.679l1.318.824 1.06-1.696L12 1.696z"/>' },
+    { view: 'explore', icon: '<path d="M10.25 3.75a6.5 6.5 0 1 0 0 13 6.5 6.5 0 0 0 0-13zM1.75 10.25a8.5 8.5 0 1 1 15.176 5.262l4.781 4.781-1.414 1.414-4.781-4.781A8.5 8.5 0 0 1 1.75 10.25z"/>' },
+    { view: 'notifications', icon: '<path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5S10.5 3.17 10.5 4v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>', badge: 3 },
+    { view: 'messages', icon: '<path d="M1.998 5.5c0-1.381 1.119-2.5 2.5-2.5h15c1.381 0 2.5 1.119 2.5 2.5v13c0 1.381-1.119 2.5-2.5 2.5h-15c-1.381 0-2.5-1.119-2.5-2.5v-13z"/>', badge: 3 },
+    { view: 'profile', icon: '<path d="M5.651 19h12.698c-.337-1.8-1.023-3.21-1.945-4.19C15.318 13.65 13.838 13 12 13s-3.317.65-4.404 1.81c-.922.98-1.608 2.39-1.945 4.19zm.486-5.56C7.627 11.85 9.648 11 12 11s4.373.85 5.863 2.44c1.477 1.58 2.366 3.8 2.632 6.46l.11 1.1H3.395l.11-1.1c.266-2.66 1.155-4.88 2.632-6.46zM12 4c-1.105 0-2 .9-2 2s.895 2 2 2 2-.9 2-2-.895-2-2-2zM8 6c0-2.21 1.791-4 4-4s4 1.79 4 4-1.791 4-4 4-4-1.79-4-4z"/>' },
+  ];
+  const nav = $('#mobile-nav');
+  nav.innerHTML = items.map(it => `
+    <button class="nav-item ${state.view===it.view?'active':''}" onclick="navigate('${it.view}')">
+      <svg viewBox="0 0 24 24" fill="currentColor">${it.icon}</svg>
+      ${it.badge ? `<span class="badge">${it.badge}</span>` : ''}
+    </button>
+  `).join('');
+  nav.classList.toggle('hidden', !!state.activeChat);
+}
+
+function renderRightSidebar() {
+  $('#right-sidebar').innerHTML = `
+    <div class="search-box">
+      <svg viewBox="0 0 24 24"><path d="M10.25 3.75c-3.59 0-6.5 2.91-6.5 6.5s2.91 6.5 6.5 6.5c1.795 0 3.419-.726 4.596-1.904 1.178-1.177 1.904-2.801 1.904-4.596 0-3.59-2.91-6.5-6.5-6.5z"/></svg>
+      <input type="text" placeholder="Поиск в TEN" onkeydown="if(event.key==='Enter')toast('Поиск: '+this.value)">
+    </div>
+    <div class="card">
+      <div class="card-title">Актуальные темы</div>
+      ${TRENDS.slice(0, 5).map(t => `
+        <div class="trend" onclick="toast('${t.name}')">
+          <div class="trend-meta">${t.cat}</div>
+          <div class="trend-name">${t.name}</div>
+          <div class="trend-count">${t.count}</div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="card">
+      <div class="card-title">Кого читать</div>
+      ${['ai','tech','anna','devops'].map(uid => {
+        const u = USERS[uid];
+        const isFollowing = state.following.has(uid);
+        return `
+          <div class="who-item" onclick="navigate('profile')">
+            <div class="avatar" style="background:${u.color}">${initial(u.name)}</div>
+            <div class="meta">
+              <div class="name">${escapeHtml(u.name)} ${u.verified ? '<svg class="verified" viewBox="0 0 24 24" style="width:14px;height:14px"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.918-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.337 2.25c-.416-.165-.866-.25-1.336-.25-2.21 0-3.918 1.79-3.918 4 0 .495.084.965.238 1.4-1.273.65-2.148 2.02-2.148 3.6 0 1.41.695 2.66 1.76 3.44-.19.46-.29.96-.29 1.48 0 2.21 1.71 4 3.918 4 .47 0 .92-.085 1.336-.25C9.18 21.585 10.49 22.5 12 22.5s2.82-.915 3.337-2.25c.416.165.866.25 1.336.25 2.21 0 3.918-1.79 3.918-4 0-.52-.1-1.02-.29-1.48 1.065-.78 1.76-2.03 1.76-3.44zM10.5 16.5l-3.5-3.5 1.41-1.41L10.5 13.67l4.59-4.59L16.5 10.5l-6 6z"/></svg>' : ''}</div>
+              <div class="handle">@${u.handle}</div>
+            </div>
+            <button class="follow-btn ${isFollowing?'following':''}" onclick="event.stopPropagation();toggleFollow('${uid}', this)">
+              ${isFollowing ? 'Вы подписаны' : 'Читать'}
+            </button>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+/* ============ ACTIONS ============ */
+function toggleTheme() {
+  state.theme = state.theme === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', state.theme);
+  updateThemeIcon();
+  toast(state.theme === 'dark' ? '🌙 Тёмная тема' : '☀️ Светлая тема');
+}
+function updateThemeIcon() {
+  document.querySelectorAll('#theme-icon').forEach(icon => {
+    icon.innerHTML = state.theme === 'dark'
+      ? '<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7zm1-11h-2v3H8v2h3v3h2v-3h3v-2h-3V8z"/>'
+      : '<path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm0 16c-3.86 0-7-3.14-7-7s3.14-7 7-7 7 3.14 7 7-3.14 7-7 7z"/>';
+  });
+}
+
+function toggleLike(id, ev) {
+  ev.stopPropagation();
+  const post = posts.find(p => p.id === id);
+  const btn = ev.currentTarget;
+  if (state.liked.has(id)) {
+    state.liked.delete(id);
+    btn.classList.remove('liked');
+    btn.querySelector('span').textContent = formatCount(post.likes);
+  } else {
+    state.liked.add(id);
+    btn.classList.add('liked');
+    btn.querySelector('span').textContent = formatCount(post.likes + 1);
+    for (let i = 0; i < 6; i++) {
+      const p = document.createElement('div');
+      p.className = 'like-burst';
+      const angle = (Math.PI * 2 * i) / 6;
+      p.style.setProperty('--tx', Math.cos(angle) * 22 + 'px');
+      p.style.setProperty('--ty', Math.sin(angle) * 22 + 'px');
+      btn.appendChild(p);
+      setTimeout(() => p.remove(), 600);
+    }
+  }
+}
+
+function toggleRepost(id, ev) {
+  ev.stopPropagation();
+  const post = posts.find(p => p.id === id);
+  const btn = ev.currentTarget;
+  if (state.reposted.has(id)) {
+    state.reposted.delete(id);
+    btn.classList.remove('reposted');
+    btn.querySelector('span').textContent = formatCount(post.reposts);
+  } else {
+    state.reposted.add(id);
+    btn.classList.add('reposted');
+    btn.querySelector('span').textContent = formatCount(post.reposts + 1);
+    toast('Вы сделали репост');
+  }
+}
+
+function toggleBookmark(id, ev) {
+  ev.stopPropagation();
+  const btn = ev.currentTarget;
+  if (state.bookmarked.has(id)) {
+    state.bookmarked.delete(id);
+    btn.classList.remove('bookmarked');
+    toast('Удалено из закладок');
+  } else {
+    state.bookmarked.add(id);
+    btn.classList.add('bookmarked');
+    toast('Добавлено в закладки');
+  }
+}
+
+function toggleFollow(uid, btn) {
+  if (state.following.has(uid)) {
+    state.following.delete(uid);
+    btn.classList.remove('following');
+    btn.textContent = 'Читать';
+    toast('Отписка');
+  } else {
+    state.following.add(uid);
+    btn.classList.add('following');
+    btn.textContent = 'Вы подписаны';
+    toast('Подписка оформлена');
+  }
+  if (state.homeTab === 'following' && state.view === 'home') renderApp();
+}
+
+function openChat(id) {
+  state.activeChat = id;
+  const chat = state.chats.find(c => c.id === id);
+  if (chat) chat.unread = 0;
+  renderApp();
+}
+function closeChat() { state.activeChat = null; renderApp(); }
+
+function sendChatMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if (!text) return;
+  const chat = state.chats.find(c => c.id === state.activeChat);
+  const time = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+  chat.messages.push({ from: 'me', text, time });
+  input.value = '';
+  renderApp();
+  setTimeout(() => {
+    if (state.activeChat !== chat.id) return;
+    const replies = ['Понял тебя 👍', 'Отлично!', 'Согласен', 'Обсудим позже', 'Хорошо, скоро отвечу'];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    const rtime = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit' });
+    const msgsEl = document.getElementById('chat-messages');
+    if (msgsEl) {
+      const typing = document.createElement('div');
+      typing.className = 'msg-row to-me';
+      typing.innerHTML = '<div class="typing-indicator"><span></span><span></span><span></span></div>';
+      msgsEl.appendChild(typing);
+      msgsEl.scrollTop = msgsEl.scrollHeight;
+      setTimeout(() => {
+        chat.messages.push({ from: chat.user, text: reply, time: rtime });
+        renderApp();
+      }, 1200);
+    }
+  }, 800);
+}
+
+function joinSpace(title) {
+  toast('🎧 Вы в комнате: ' + title.slice(0, 30) + (title.length > 30 ? '...' : ''));
+}
+
+/* ============ COMPOSER ============ */
+function openComposer(title, prefix) {
+  const modal = document.getElementById('composer-modal');
+  const ta = document.getElementById('composer-text');
+  document.getElementById('composer-title').textContent = title || 'Создать пост';
+  ta.value = prefix || '';
+  ta.focus();
+  onComposerInput();
+  modal.classList.add('open');
+}
+function closeComposer() {
+  document.getElementById('composer-modal').classList.remove('open');
+  document.getElementById('composer-text').value = '';
+  onComposerInput();
+}
+function onComposerInput() {
+  const ta = document.getElementById('composer-text');
+  if (!ta) return;
+  const len = ta.value.length;
+  const ratio = Math.min(len / 280, 1);
+  const circ = 2 * Math.PI * 11;
+  const ring = document.getElementById('char-ring');
+  if (ring) {
+    const fg = ring.querySelector('.fg');
+    if (fg) fg.style.strokeDashoffset = String(circ * (1 - ratio));
+    ring.classList.toggle('warn', len > 224 && len <= 280);
+    ring.classList.toggle('danger', len > 280);
+  }
+  const btn = document.getElementById('composer-submit');
+  if (btn) btn.disabled = len === 0 || len > 280;
+}
+async function submitPost() {
+  const text = document.getElementById('composer-text').value.trim();
+  if (!text) return;
+  try {
+    if (authToken) {
+      const { post } = await api('/api/posts', { method: 'POST', body: JSON.stringify({ text }) });
+      posts.unshift({
+        id: post.id,
+        author: 'me',
+        text: post.text,
+        time: 0,
+        likes: 0,
+        reposts: 0,
+        replies: 0,
+        _remoteId: post.id
+      });
+    } else {
+      posts.unshift({ id: Date.now(), author: 'me', text, time: 0, likes: 0, reposts: 0, replies: 0 });
+    }
+  } catch (e) {
+    // offline fallback
+    posts.unshift({ id: Date.now(), author: 'me', text, time: 0, likes: 0, reposts: 0, replies: 0 });
+  }
+  closeComposer();
+  state.view = 'home';
+  state.homeTab = 'foryou';
+  renderApp();
+  saveState();
+  toast('✓ Опубликовано');
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============ THREAD ============ */
+function openThread(id, ev) {
+  if (ev) ev.stopPropagation();
+  const post = posts.find(p => p.id === id);
+  if (!post) return;
+  const u = USERS[post.author];
+  const replies = [
+    { user: 'anna', text: 'Отличный пост! Полностью согласна 🔥', time: 3 },
+    { user: 'devops', text: 'Интересно, как это масштабируется при росте до 10М+?', time: 8 },
+    { user: 'ai', text: 'Полезно. Спасибо что делишься опытом!', time: 12 },
+  ];
+  document.getElementById('thread-content').innerHTML = `
+    <div class="post" style="border-bottom:1px solid var(--border);padding:16px;cursor:default">
+      <div class="avatar" style="background:${u.color}">${initial(u.name)}</div>
+      <div class="post-body">
+        <div class="post-head">
+          <span class="post-name">${escapeHtml(u.name)}</span>
+          ${u.verified ? '<svg class="verified" viewBox="0 0 24 24"><path d="M22.5 12.5c0-1.58-.875-2.95-2.148-3.6.154-.435.238-.905.238-1.4 0-2.21-1.71-3.998-3.918-3.998-.47 0-.92.084-1.336.25C14.818 2.415 13.51 1.5 12 1.5s-2.816.917-3.337 2.25c-.416-.165-.866-.25-1.336-.25-2.21 0-3.918 1.79-3.918 4 0 .495.084.965.238 1.4-1.273.65-2.148 2.02-2.148 3.6 0 1.41.695 2.66 1.76 3.44-.19.46-.29.96-.29 1.48 0 2.21 1.71 4 3.918 4 .47 0 .92-.085 1.336-.25C9.18 21.585 10.49 22.5 12 22.5s2.82-.915 3.337-2.25c.416.165.866.25 1.336.25 2.21 0 3.918-1.79 3.918-4 0-.52-.1-1.02-.29-1.48 1.065-.78 1.76-2.03 1.76-3.44zM10.5 16.5l-3.5-3.5 1.41-1.41L10.5 13.67l4.59-4.59L16.5 10.5l-6 6z"/></svg>' : ''}
+          <span class="post-handle">@${u.handle}</span>
+        </div>
+        <div class="post-text" style="font-size:19px;margin-top:8px">${linkify(post.text)}</div>
+        <div style="color:var(--text-2);font-size:14px;margin:12px 0;padding:12px 0;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+          ${formatTime(post.time)} · ${formatCount(post.likes)} лайков · ${formatCount(post.reposts)} репостов
+        </div>
+        <div class="post-actions" style="margin-top:0" onclick="event.stopPropagation()">
+          <button class="action reply" onclick="replyTo(${post.id}, event)"><svg viewBox="0 0 24 24"><path d="M1.751 10c0-4.42 3.584-8 8.005-8h4.366c4.49 0 8.129 3.64 8.129 8.13 0 2.96-1.607 5.68-4.196 7.11l-8.054 4.46v-3.69h-.067c-4.49.1-8.183-3.51-8.183-8.01z"/></svg><span>${formatCount(post.replies)}</span></button>
+          <button class="action repost" onclick="toggleRepost(${post.id}, event)"><svg viewBox="0 0 24 24"><path d="M4.5 3.88l4.432 4.14-1.364 1.46L5.5 7.55V16c0 1.1.896 2 2 2H13v2H7.5c-2.209 0-4-1.79-4-4V7.55L1.432 9.48.068 8.02 4.5 3.88zM16.5 6H11V4h5.5c2.209 0 4 1.79 4 4v8.45l2.068-1.93 1.364 1.46-4.432 4.14-4.432-4.14 1.364-1.46 2.068 1.93V8c0-1.1-.896-2-2-2z"/></svg><span>${formatCount(post.reposts)}</span></button>
+          <button class="action like" onclick="toggleLike(${post.id}, event)"><svg viewBox="0 0 24 24"><path d="M16.697 5.5c-1.222-.06-2.679.51-3.89 2.16l-.805 1.09-.806-1.09C9.984 6.01 8.526 5.44 7.304 5.5c-1.243.07-2.349.78-2.91 1.91-.552 1.12-.633 2.78.479 4.82 1.074 1.97 3.257 4.27 7.129 6.61 3.87-2.34 6.052-4.64 7.126-6.61 1.111-2.04 1.03-3.7.477-4.82-.561-1.13-1.666-1.84-2.908-1.91z"/></svg><span>${formatCount(post.likes)}</span></button>
+        </div>
+      </div>
+    </div>
+    ${replies.map((r, i) => {
+      const ru = USERS[r.user];
+      return `<div class="thread-reply" style="animation:post-in 0.4s ease ${i*80}ms backwards;padding:12px 16px;border-bottom:1px solid var(--border);display:flex;gap:12px">
+        <div class="avatar" style="background:${ru.color}">${initial(ru.name)}</div>
+        <div class="post-body">
+          <div class="post-head">
+            <span class="post-name">${escapeHtml(ru.name)}</span>
+            <span class="post-handle">@${ru.handle}</span>
+            <span class="post-time">${formatTime(r.time)}</span>
+          </div>
+          <div class="post-text">${linkify(r.text)}</div>
+        </div>
+      </div>`;
+    }).join('')}
+    <div style="padding:16px;text-align:center;color:var(--text-2);font-size:14px">Конец обсуждения</div>
+  `;
+  document.getElementById('thread-modal').classList.add('open');
+}
+function closeThread() { document.getElementById('thread-modal').classList.remove('open'); }
+function replyTo(id, ev) {
+  if (ev) ev.stopPropagation();
+  const post = posts.find(p => p.id === id);
+  const u = USERS[post.author];
+  closeThread();
+  setTimeout(() => openComposer('Ответ ' + u.name, '@' + u.handle + ' '), 200);
+}
+
+
+/* ============ PERSISTENCE (localStorage) ============ */
+function saveState() {
+  try {
+    const toSave = {
+      posts: posts,
+      liked: Array.from(state.liked),
+      reposted: Array.from(state.reposted),
+      bookmarked: Array.from(state.bookmarked),
+      following: Array.from(state.following),
+      theme: state.theme,
+      chats: state.chats
+    };
+    localStorage.setItem('ten_state_v1', JSON.stringify(toSave));
+  } catch (e) { console.warn('save failed', e); }
+}
+function loadState() {
+  try {
+    const raw = localStorage.getItem('ten_state_v1');
+    if (!raw) return;
+    const data = JSON.parse(raw);
+    if (data.posts && Array.isArray(data.posts)) posts = data.posts;
+    if (data.liked) state.liked = new Set(data.liked);
+    if (data.reposted) state.reposted = new Set(data.reposted);
+    if (data.bookmarked) state.bookmarked = new Set(data.bookmarked);
+    if (data.following) state.following = new Set(data.following);
+    if (data.theme) {
+      state.theme = data.theme;
+      document.documentElement.setAttribute('data-theme', state.theme);
+    }
+    if (data.chats) state.chats = data.chats;
+  } catch (e) { console.warn('load failed', e); }
+}
+// Auto-save on important actions
+const _origToggleLike = toggleLike;
+toggleLike = function(id, ev) { _origToggleLike(id, ev); saveState(); };
+const _origToggleRepost = toggleRepost;
+toggleRepost = function(id, ev) { _origToggleRepost(id, ev); saveState(); };
+const _origToggleBookmark = toggleBookmark;
+toggleBookmark = function(id, ev) { _origToggleBookmark(id, ev); saveState(); };
+const _origToggleFollow = toggleFollow;
+toggleFollow = function(uid, btn) { _origToggleFollow(uid, btn); saveState(); };
+const _origSubmitPost = submitPost;
+submitPost = function() { _origSubmitPost(); saveState(); };
+const _origSendChat = sendChatMessage;
+sendChatMessage = function() { _origSendChat(); saveState(); };
+
+/* ============ INIT ============ */
+(async function boot() {
+  loadState();
+  await tryLoginDemo();
+  await hydrateFromApi();
+  renderApp();
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape') { closeComposer(); closeThread(); }
+  });
+})();
+
+<div class="modal-overlay" id="composer-modal" onclick="if(event.target===this)closeComposer()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <button class="icon-btn" onclick="closeComposer()"><svg viewBox="0 0 24 24"><path d="M10.59 12L5.3 6.71l1.42-1.42L12 10.59l5.29-5.3 1.42 1.42L13.41 12l5.3 5.29-1.42 1.42L12 13.41l-5.29 5.3-1.42-1.42L10.59 12z"/></svg></button>
+      <h2 id="composer-title">Создать пост</h2>
+      <div style="flex:1"></div>
+      <button class="composer-submit" id="composer-submit" onclick="submitPost()" disabled>Опубликовать</button>
+    </div>
+    <div style="padding:12px 16px;display:flex;gap:12px">
+      <div class="avatar" style="background:#1d9bf0">T</div>
+      <div style="flex:1">
+        <textarea id="composer-text" placeholder="Что происходит?!" rows="4" style="width:100%;font-size:19px;line-height:1.4;min-height:120px;resize:none" oninput="onComposerInput()"></textarea>
+        <div class="composer-actions" style="border-top:1px solid var(--border);margin-top:12px;padding-top:12px">
+          <div class="composer-tools">
+            <button class="tool-btn" title="Медиа" onclick="toast('Загрузка медиа (скоро)')"><svg viewBox="0 0 24 24"><path d="M3 5.5C3 4.119 4.119 3 5.5 3h13C19.881 3 21 4.119 21 5.5v13c0 1.381-1.119 2.5-2.5 2.5h-13C4.119 21 3 19.881 3 18.5v-13zM5.5 5c-.276 0-.5.224-.5.5v13c0 .276.224.5.5.5h13c.276 0 .5-.224.5-.5v-13c0-.276-.224-.5-.5-.5h-13zM12 15.5c1.933 0 3.5-1.567 3.5-3.5S13.933 8.5 12 8.5 8.5 10.067 8.5 12s1.567 3.5 3.5 3.5z"/></svg></button>
+            <button class="tool-btn" title="Опрос" onclick="toast('Опросы (скоро)')"><svg viewBox="0 0 24 24"><path d="M6 5.5c0-.276.224-.5.5-.5h11c.276 0 .5.224.5.5v13c0 .276-.224.5-.5.5h-11c-.276 0-.5-.224-.5-.5v-13zM5 5.5C5 4.119 6.119 3 7.5 3h9C17.881 3 19 4.119 19 5.5v13c0 1.381-1.119 2.5-2.5 2.5h-9C6.119 21 5 19.881 5 18.5v-13z"/></svg></button>
+            <button class="tool-btn" title="Emoji" onclick="toast('Emoji picker (скоро)')"><svg viewBox="0 0 24 24"><path d="M12 2C6.477 2 2 6.477 2 12s4.477 10 10 10 10-4.477 10-10S17.523 2 12 2zm0 18c-4.411 0-8-3.589-8-8s3.589-8 8-8 8 3.589 8 8-3.589 8-8 8zm-3.5-9c.828 0 1.5-.672 1.5-1.5S9.328 8 8.5 8 7 8.672 7 9.5 7.672 11 8.5 11zm7 0c.828 0 1.5-.672 1.5-1.5S16.328 8 15.5 8 14 8.672 14 9.5s.672 1.5 1.5 1.5zm-3.5 5.5c2.033 0 3.8-1.11 4.7-2.75l-1.4-.8c-.55.98-1.64 1.65-3.3 1.65s-2.75-.67-3.3-1.65l-1.4.8C8.2 15.39 9.967 16.5 12 16.5z"/></svg></button>
+          </div>
+          <div style="display:flex;align-items:center;gap:12px">
+            <div class="char-ring" id="char-ring">
+              <svg viewBox="0 0 28 28">
+                <circle class="bg" cx="14" cy="14" r="11"></circle>
+                <circle class="fg" cx="14" cy="14" r="11" stroke-dasharray="69.115" stroke-dashoffset="69.115"></circle>
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="modal-overlay" id="thread-modal" onclick="if(event.target===this)closeThread()">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-head">
+      <button class="icon-btn" onclick="closeThread()"><svg viewBox="0 0 24 24"><path d="M10.59 12L5.3 6.71l1.42-1.42L12 10.59l5.29-5.3 1.42 1.42L13.41 12l5.3 5.29-1.42 1.42L12 13.41l-5.29 5.3-1.42-1.42L10.59 12z"/></svg></button>
+      <h2>Тред</h2>
+    </div>
+    <div id="thread-content"></div>
+  </div>
+</div>
+
+</body>
+</html>

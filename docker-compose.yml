@@ -1,0 +1,20 @@
+services:
+  ten:
+    image: node:24-alpine
+    working_dir: /repo/backend
+    volumes:
+      - .:/repo
+      - ten-data:/repo/backend/data
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+      - JWT_SECRET=${JWT_SECRET:-change-me-in-production-please-use-long-secret}
+      - NODE_ENV=production
+      - DB_PATH=/repo/backend/data/ten.db
+      - CORS_ORIGIN=true
+    command: sh -c "npm install --omit=dev && node server.js"
+    restart: unless-stopped
+
+volumes:
+  ten-data:
