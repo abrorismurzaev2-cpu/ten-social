@@ -68,13 +68,13 @@ img{max-width:100%;display:block}
 .nav-btn.on{font-weight:700}
 
 .nav-btn svg{width:22px;height:22px;fill:currentColor;flex-shrink:0}
-.nav-btn .dot{margin-left:auto;background:var(--acc);color:#fff;font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
+.nav-btn .dot{margin-left:auto;background:var(--text);color:var(--bg);font-size:10px;font-weight:700;min-width:18px;height:18px;border-radius:9px;display:grid;place-items:center;padding:0 5px}
 
 .cta{margin-top:14px;background:var(--text);color:var(--bg);font-weight:800;padding:15px;border-radius:var(--pill);width:90%;font-size:16px;letter-spacing:-.2px}
 .cta:hover{opacity:.9}
 .cta:active{transform:scale(.97)}
 .cta:disabled{opacity:.4}
-.cta.danger{background:var(--acc);color:#fff}
+.cta.danger{background:var(--text);color:var(--bg)}
 
 
 .me-chip{margin-top:auto;display:flex;gap:10px;align-items:center;padding:10px;border-radius:var(--r);cursor:pointer}
@@ -301,7 +301,7 @@ img{max-width:100%;display:block}
 .sub-plan ul{list-style:none;margin:12px 0 16px;display:grid;gap:8px}
 .sub-plan li{font-size:13px;display:flex;gap:8px;align-items:flex-start}
 .sub-plan li::before{content:"✓";color:var(--acc);font-weight:800}
-.badge-prem{display:inline-flex;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--acc);color:#fff}
+.badge-prem{display:inline-flex;font-size:11px;font-weight:800;padding:3px 8px;border-radius:999px;background:var(--text);color:var(--bg)}
 
 
 /* glass + multi-step auth */
@@ -446,6 +446,200 @@ img{max-width:100%;display:block}
 .post{transition:transform .25s var(--spring),background .2s}
 .post:hover{background:rgba(255,255,255,.02)}
 .nav-btn.on::before{content:'';position:absolute;left:8px;width:4px;height:4px;border-radius:50%;background:var(--acc);box-shadow:0 0 12px var(--acc)}
+
+
+/* ========== Telegram B&W skin ========== */
+@import url('https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap');
+
+body{font-family:var(--font);background:var(--bg)}
+.side{
+  background:var(--card)!important;
+  border-right:1px solid var(--line)!important;
+  backdrop-filter:none!important;
+}
+.brand{
+  padding:14px 16px 10px!important;
+  font-size:20px!important;
+  letter-spacing:-.3px;
+}
+.brand b{font-weight:700}
+.nav-btn{
+  border-radius:12px!important;
+  padding:11px 14px!important;
+  font-size:15px!important;
+  font-weight:500!important;
+  max-width:100%!important;
+  width:100%!important;
+}
+.nav-btn.on{
+  background:rgba(255,255,255,.08)!important;
+  font-weight:600!important;
+}
+.nav-btn.on svg{filter:none!important;transform:none!important}
+.nav-btn:hover svg{transform:none!important}
+.cta,.cta.solid-cta{
+  background:var(--text)!important;
+  color:var(--bg)!important;
+  border-radius:12px!important;
+  font-weight:600!important;
+}
+.main{
+  border-left:none!important;
+  border-right:1px solid var(--line)!important;
+  background:var(--bg)!important;
+  max-width:720px!important;
+}
+.top{
+  background:var(--card)!important;
+  backdrop-filter:none!important;
+  border-bottom:1px solid var(--line)!important;
+}
+.top-row h1{font-size:17px!important;font-weight:600!important;letter-spacing:0!important}
+.tab.on::after{background:var(--text)!important;height:2px!important;width:100%!important;left:0!important;transform:none!important;border-radius:0!important}
+.tab{font-weight:500!important}
+.composer-card,.composer{
+  background:var(--card)!important;
+  border:none!important;
+  border-bottom:1px solid var(--line)!important;
+  border-radius:0!important;
+  margin:0!important;
+}
+.post{
+  border-bottom:1px solid var(--line)!important;
+  padding:12px 14px!important;
+  animation:tgIn .28s ease both;
+}
+.post:hover{background:rgba(255,255,255,.03)!important}
+@keyframes tgIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.post-hd .name{font-weight:600!important;font-size:15px}
+.post-tx{font-size:15px!important;line-height:1.4!important}
+.act{color:var(--muted)!important;border-radius:10px!important}
+.act.liked{color:var(--text)!important}
+.act.liked svg{fill:var(--text)!important}
+.av{border-radius:50%!important;background:var(--elev)!important;border:none!important}
+.av.aura-on{box-shadow:0 0 0 2px var(--text)!important}
+.story-row{background:var(--card);border-bottom:1px solid var(--line)!important}
+.story-ring{background:conic-gradient(from 180deg,#fff,#666,#fff)!important;animation:none!important}
+.story-ring.seen{background:var(--line)!important}
+.mob{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  border-radius:18px!important;
+  backdrop-filter:blur(20px)!important;
+  box-shadow:0 8px 32px rgba(0,0,0,.45)!important;
+}
+.mob button.on{background:rgba(255,255,255,.1)!important;color:var(--text)!important}
+.fab{
+  background:var(--text)!important;color:var(--bg)!important;
+  box-shadow:0 6px 20px rgba(0,0,0,.4)!important;
+  border-radius:16px!important;
+}
+.fab.glass{background:var(--text)!important;color:var(--bg)!important;backdrop-filter:none!important}
+.fab:hover{transform:scale(1.06)!important}
+
+/* Telegram-like chat */
+.chat,.chat-view{background:var(--bg)!important}
+.chat-hd{
+  background:var(--card)!important;
+  border-bottom:1px solid var(--line);
+  padding:10px 12px;
+  display:flex;align-items:center;gap:10px;
+  position:sticky;top:0;z-index:5;
+}
+.chat-msgs{
+  background:
+    radial-gradient(circle at 20% 20%, rgba(255,255,255,.03) 0 1px, transparent 1px) 0 0/18px 18px,
+    radial-gradient(circle at 70% 60%, rgba(255,255,255,.025) 0 1px, transparent 1px) 0 0/22px 22px,
+    var(--bg)!important;
+  padding:12px 10px 16px!important;
+  gap:6px!important;
+}
+.bubble{
+  max-width:75%!important;
+  padding:8px 12px 6px!important;
+  border-radius:12px!important;
+  font-size:15px!important;
+  line-height:1.35!important;
+  border:none!important;
+  box-shadow:0 1px 2px rgba(0,0,0,.25);
+  position:relative;
+}
+.bubble.me{
+  background:#2b2b2b!important;
+  color:#fff!important;
+  border-bottom-right-radius:4px!important;
+  align-self:flex-end;
+}
+.bubble.them{
+  background:#1a1a1a!important;
+  color:#fff!important;
+  border:1px solid #2a2a2a!important;
+  border-bottom-left-radius:4px!important;
+  align-self:flex-start;
+}
+[data-theme="light"] .bubble.me{background:#e5e5e5!important;color:#111!important}
+[data-theme="light"] .bubble.them{background:#f2f2f2!important;color:#111!important;border-color:#e5e5e5!important}
+.chat-in{
+  background:var(--card)!important;
+  border-top:1px solid var(--line)!important;
+  backdrop-filter:none!important;
+  gap:6px!important;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;
+}
+.chat-in input{
+  background:var(--elev)!important;
+  border:none!important;
+  border-radius:20px!important;
+  padding:11px 16px!important;
+  font-size:15px!important;
+}
+.chat-tools button{border-radius:50%!important;color:var(--muted)!important}
+.chat-tools button.rec{color:#fff!important;background:rgba(255,255,255,.12)}
+
+/* Chat list rows — Telegram */
+.chat-list-item{
+  display:flex;gap:12px;align-items:center;
+  padding:10px 14px;cursor:pointer;
+  border-bottom:1px solid transparent;
+  transition:background .15s;
+  animation:tgIn .25s ease both;
+}
+.chat-list-item:hover,.chat-list-item:active{background:rgba(255,255,255,.05)}
+.chat-list-item .meta{flex:1;min-width:0}
+.chat-list-item .meta b{display:block;font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.chat-list-item .meta span{display:block;color:var(--muted);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
+.chat-list-item .time{color:var(--faint);font-size:12px;flex-shrink:0}
+
+/* Auth — clean Telegram-ish */
+.auth{background:var(--bg)}
+.auth-card,.gate-btn.glass{
+  background:var(--card)!important;
+  border:1px solid var(--line)!important;
+  border-radius:16px!important;
+  backdrop-filter:none!important;
+}
+.gate-btn.glass:hover{background:var(--elev)!important}
+.field input,.field textarea{
+  background:var(--elev)!important;
+  border:1px solid var(--line)!important;
+  border-radius:12px!important;
+}
+.sheet{background:var(--card)!important;border-radius:16px 16px 0 0!important}
+.btn-sm{border-radius:10px!important}
+.google-btn{border-radius:12px!important;background:var(--elev)!important;border-color:var(--line)!important}
+
+/* Search bar TG style */
+.tg-search{
+  margin:10px 12px;padding:10px 14px;border-radius:12px;
+  background:var(--elev);color:var(--muted);font-size:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.empty{color:var(--muted)}
+.rail{display:none!important}
+@media(min-width:1100px){
+  .side{max-width:260px!important}
+  .main{max-width:680px!important}
+}
 
 </style>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1274,20 +1468,23 @@ function viewNotifs(){
 
 function viewMessages(){
   if(state.activeChat!=null) return viewChat();
-  return `<div class="top"><div class="top-row"><h1>Сообщения</h1></div></div>
-  ${chats.length?chats.map(c=>{
-    const u=userOf(c.user); const last=c.messages[c.messages.length-1];
-    return `<div class="row" style="border-bottom:1px solid var(--line)" onclick="state.activeChat=${c.id};render()">
-      ${av(u)}<div class="meta"><b>${esc(u.name)}</b><span>${last?(last.from==='me'?'Вы: ':'')+esc(last.text):''}</span></div></div>`;
-  }).join(''):`<div class="empty"><b>Нет переписок</b>Напишите кому-нибудь из рекомендаций</div>`}`;
-}
-function renderBubble(m){
-  let body='';
-  if(m.type==='image'&&m.url) body=`<img class="media-img" src="${m.url}" alt="">${m.text?`<div>${esc(m.text)}</div>`:''}`;
-  else if(m.type==='audio'&&m.url) body=`<audio controls src="${m.url}"></audio>${m.text?`<div>${esc(m.text)}</div>`:''}`;
-  else if(m.type==='file'&&m.url) body=`<a class="file-chip" href="${m.url}" target="_blank" rel="noopener">📎 ${esc(m.name||'Файл')}</a>${m.text?`<div>${esc(m.text)}</div>`:''}`;
-  else body=esc(m.text||'');
-  return `<div class="bubble ${m.from==='me'?'me':'them'}">${body}</div>`;
+  const q=(state.msgQuery||'').toLowerCase();
+  let list=chats.slice();
+  if(q) list=list.filter(c=>((c.user||'')+(userOf(c.user).name||'')).toLowerCase().includes(q));
+  return `<div class="top"><div class="top-row"><h1>Чаты</h1>
+    <button class="icon" onclick="toggleTheme()"><svg viewBox="0 0 24 24">${state.theme==='dark'?I.sun:I.moon}</svg></button></div>
+    <div class="tg-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 14h-.79l-.28-.27A6.5 6.5 0 1014 15.5l.27.28v.79l5 5 1.5-1.5-5-5zm-6 0a4.5 4.5 0 110-9 4.5 4.5 0 010 9z"/></svg>
+      <input id="msgq" placeholder="Поиск" value="${esc(state.msgQuery||'')}" oninput="state.msgQuery=this.value;render()" style="flex:1;background:transparent;border:0;color:var(--text);font-size:14px;outline:none">
+    </div></div>
+  ${list.length?list.map((ch,i)=>{
+    const u=userOf(ch.user); const last=(ch.messages&&ch.messages[ch.messages.length-1])||{};
+    const preview=last.type==='audio'?'🎤 Голосовое':last.type==='image'?'🖼 Фото':last.type==='file'?'📎 Файл':(last.text||'Нет сообщений');
+    return `<div class="chat-list-item" style="animation-delay:${Math.min(i*0.03,.3)}s" onclick="state.activeChat='${ch.id}';render()">
+      ${av(u)}
+      <div class="meta"><b>${esc(u.name||ch.user)}</b><span>${esc(String(preview).slice(0,60))}</span></div>
+      <div class="time">${last.time?ago(typeof last.time==='number'?Math.floor((Date.now()-last.time)/60000):0):''}</div>
+    </div>`;
+  }).join(''):`<div class="empty"><b>Нет чатов</b>Откройте профиль человека и нажмите «Сообщение»</div>`}`;
 }
 function viewChat(){
   const ch=chats.find(x=>x.id===state.activeChat); if(!ch) return viewMessages();
